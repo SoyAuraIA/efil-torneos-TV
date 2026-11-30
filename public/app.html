@@ -60,7 +60,7 @@ button { cursor: pointer; }
 .seg button { flex: 0 0 auto; padding: 10px 14px; border-radius: 999px; border: 2px solid var(--line);
   background: var(--surface); font-weight: 600; min-height: 44px; }
 .seg button[aria-pressed="true"] { background: var(--brand); border-color: var(--brand); color: var(--brand-ink); }
-.tabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin: 6px 0 14px; }
+.tabs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin: 6px 0 14px; }
 .tabs button { padding: 12px 6px; border: 0; border-bottom: 4px solid var(--line); background: transparent; font-weight: 600; min-height: 44px; }
 .tabs button[aria-pressed="true"] { border-bottom-color: var(--accent); }
 .card { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 14px; margin-bottom: 12px; }
@@ -89,16 +89,18 @@ textarea { width: 100%; min-height: 140px; background: var(--bg); color: var(--i
   padding: 10px 16px; border-radius: 999px; font-weight: 600; z-index: 20; }
 
 /* ---------- pantalla de TV ---------- */
-.tv { --bg: #160812; --surface: #26101f; --ink: #f7f4f6; --muted: #bba9b6; --line: #43253a; --accent: #1aa7f5; --accent-ink: #06121b;
+.tv { --bg: #e6eaef; --surface: #ffffff; --ink: #10243b; --muted: #55677c; --line: #c3ccd7; --accent: #0a74c9; --accent-ink: #ffffff;
   position: fixed; inset: 0; background: var(--bg); color: var(--ink); overflow: hidden;
   font-size: clamp(13px, 1.55vw, 36px); display: flex; flex-direction: column;
   padding: 2.2em 3em 1.4em; cursor: none; }
 .tv-head { display: flex; align-items: center; gap: 1.1em; margin-bottom: 1.2em; }
 .tv-shield { height: 4.6em; width: auto; flex: none; display: block; }
+.tv-titles { display: flex; flex-direction: column; gap: .25em; }
+.tv-sub { font-family: var(--display); font-weight: 600; font-size: 1.5em; line-height: 1; color: var(--accent); letter-spacing: .02em; }
 .tv-title { font-family: var(--display); font-weight: 700; font-size: 2.6em; line-height: 1; }
 .tv-screen { margin-left: auto; display: flex; align-items: center; font-family: var(--display); font-weight: 600; font-size: 2em; color: var(--accent); }
-.tv-screen.oro { color: #f6c744; }
-.tv-screen.plata { color: #d5dbe3; }
+.tv-screen.oro { color: #a87800; }
+.tv-screen.plata { color: #66727f; }
 .trophy { height: 1.7em; width: 1.7em; margin-right: .35em; flex: none; }
 .trophy.small { height: .95em; width: .95em; margin-right: .3em; vertical-align: -.12em; }
 .tv-body { flex: 1; min-height: 0; border-top: 0.18em solid var(--accent); padding-top: 1.1em; display: grid; gap: 1.6em; align-content: start; }
@@ -118,19 +120,19 @@ table.pos tr.lead td.name { color: var(--accent); }
 .mrow .tm { font-weight: 600; font-size: 1.35em; }
 .mrow .tm.r { text-align: right; }
 .board { display: inline-flex; gap: .25em; align-items: center; font-family: var(--display); font-weight: 700; font-size: 1.7em; }
-.board span { background: #08020a; color: var(--accent); min-width: 1.5em; text-align: center; padding: 0 .25em; border-radius: .2em; }
+.board span { background: var(--ink); color: #fff; min-width: 1.5em; text-align: center; padding: 0 .25em; border-radius: .2em; }
 .board i { color: var(--muted); font-style: normal; font-size: .7em; }
 .when { text-align: center; line-height: 1.1; }
 .when b { font-family: var(--display); font-size: 1.6em; color: var(--accent); display: block; }
 .when small { color: var(--muted); font-size: .95em; }
 table.pos tr.q td:first-child { box-shadow: inset .3em 0 0 var(--accent); }
 table.pos tr.q td.n { color: var(--accent); }
+table.pos tr.q2 td:first-child { background: repeating-linear-gradient(to bottom, var(--accent) 0 .4em, transparent .4em .7em) no-repeat left top / .3em 100%; }
 table.pos .zn { color: var(--muted); font-size: .7em; font-weight: 500; margin-left: .6em; }
-.compact table.pos th:nth-child(4), .compact table.pos th:nth-child(5), .compact table.pos th:nth-child(6),
-.compact table.pos td:nth-child(4), .compact table.pos td:nth-child(5), .compact table.pos td:nth-child(6) { display: none; }
-.compact table.pos td { padding: .4em .35em; }
-.compact table.pos td.name { font-size: 1.15em; }
-.compact table.pos td.pts { font-size: 1.6em; }
+.compact table.pos th { padding: .35em .2em; font-size: .75em; }
+.compact table.pos td { padding: .4em .2em; font-size: 1em; }
+.compact table.pos td.name { font-size: 1.05em; line-height: 1.1; }
+.compact table.pos td.pts { font-size: 1.5em; padding-left: .3em; }
 .row.three { grid-template-columns: 1.3fr 1fr 1fr; }
 .grp h3.ph { color: var(--ink); font-size: 2em; margin: 0 0 .4em; }
 .dense .mrow { padding: .3em .8em; gap: .6em; }
@@ -141,6 +143,12 @@ table.pos .zn { color: var(--muted); font-size: .7em; font-weight: 500; margin-l
 .dense .when b { display: inline; font-size: 1.25em; }
 .dense .when small { font-size: .8em; }
 .sub { grid-column: 1 / -1; color: var(--muted); font-size: 1.05em; margin: .5em 0 -.2em; }
+.ticker { display: flex; align-items: center; gap: .9em; margin-top: .8em; padding: .4em .9em; background: var(--accent); color: var(--accent-ink); border-radius: .4em; font-size: 1.35em; font-weight: 600; line-height: 1.2; }
+.tk-tag { background: var(--accent-ink); color: var(--accent); padding: .05em .6em; border-radius: .3em; font-family: var(--display); font-weight: 700; flex: none; }
+.tv.with-ticker { font-size: clamp(12px, 1.4vw, 32px); }
+.notice { border-top: 1px solid var(--line); padding: 10px 0; }
+.notice .nt { margin-bottom: 8px; line-height: 1.35; }
+.notice .nt.off { opacity: .5; text-decoration: line-through; }
 .tv-foot { display: flex; align-items: center; gap: 1em; margin-top: 1em; color: var(--muted); font-size: .95em; }
 .dots { display: flex; gap: .4em; margin-left: auto; }
 .dots i { width: .6em; height: .6em; border-radius: 50%; background: var(--line); }
@@ -170,6 +178,8 @@ var KO_GROUPS = [
 var state = load();
 var tvTimer = null;
 var tvSync = null;
+var tvTicker = null;
+var tickerIdx = 0;
 var ui = { tid: null, tab: "partidos", editing: null, armed: null };
 
 /* ---------- datos ---------- */
@@ -289,6 +299,7 @@ function groupsOf(t) {
 function route() {
   if (tvTimer) { clearInterval(tvTimer); tvTimer = null; }
   if (tvSync) { clearInterval(tvSync); tvSync = null; }
+  if (tvTicker) { clearInterval(tvTicker); tvTicker = null; }
   document.body.classList.remove("is-tv");
   var h = (location.hash || "").replace("#", "");
   state = load();
@@ -316,13 +327,20 @@ function startTV() {
   function tick() {
     state = load();
     var screens = buildScreens();
-    idx = (idx + 1) % Math.max(screens.length, 1);
-    drawTV(screens, idx);
+    var pin = state.pinned, pi = -1;
+    if (pin) screens.forEach(function (sc, i) { if (sc.t.id === pin.tid && sc.label === pin.label) pi = i; });
+    if (pi >= 0) idx = pi; else idx = (idx + 1) % Math.max(screens.length, 1);
+    drawTV(screens, idx, pi >= 0);
   }
   tick();
   pull().then(function (ok) { if (ok) { idx = -1; tick(); } });
   tvTimer = setInterval(tick, Math.max(5, +state.rotation || 12) * 1000);
   tvSync = setInterval(function () { pull(); }, 5 * 60 * 1000);
+  tvTicker = setInterval(function () {
+    var a = activeNotices(); if (a.length < 2) return;
+    tickerIdx = (tickerIdx + 1) % a.length;
+    var el = document.getElementById("tk-text"); if (el) el.textContent = a[tickerIdx].text;
+  }, 7000);
   document.getElementById("app").onclick = function () {
     var el = document.documentElement;
     try { if (!document.fullscreenElement && el.requestFullscreen) el.requestFullscreen(); } catch (e) {}
@@ -345,7 +363,7 @@ function ordWord(t) { return ["", "segundo", "tercero", "cuarto", "quinto", "sex
 function pageGroups(t) {
   var gs = groupsOf(t), n = gs.length;
   if (n <= 3) return [gs];
-  var pages = Math.ceil(n / 3), size = Math.ceil(n / pages), out = [];
+  var pages = n, size = 1, out = [];
   for (var i = 0; i < n; i += size) out.push(gs.slice(i, i + size));
   return out;
 }
@@ -373,7 +391,8 @@ function mrow(t, m, mode, dense) {
     : '<div class="when"><b>' + esc(m.time || "--:--") + '</b><small>' + esc(fmtDate(m.date)) + (!dense && m.field ? ", " + esc(m.field) : "") + '</small></div>';
   return '<div class="mrow"><div class="tm r">' + esc(nameOf(t, m.home)) + '</div>' + mid + '<div class="tm">' + esc(nameOf(t, m.away)) + '</div></div>';
 }
-function drawTV(screens, idx) {
+function activeNotices() { return (state.notices || []).filter(function (n) { return n.on; }); }
+function drawTV(screens, idx, fixed) {
   var app = document.getElementById("app");
   var dur = Math.max(5, +state.rotation || 12);
   if (!screens.length) {
@@ -386,12 +405,12 @@ function drawTV(screens, idx) {
     cls = gs.length === 3 ? "cols3 compact" : (gs.length === 2 ? "cols2" : "");
     body = gs.map(function (g) {
       var rows = standings(t, g).map(function (r, i) {
-        var rc = (t.qualify ? (i < t.qualify ? "q" : "") : (i === 0 && r.pj ? "lead" : ""));
+        var rc = (t.qualify ? (i < t.qualify ? "q" : (t.best4 && i === t.qualify ? "q2" : "")) : (i === 0 && r.pj ? "lead" : ""));
         return '<tr class="' + rc + '"><td class="n">' + (i + 1) + '</td><td class="name">' + esc(r.name) + '</td><td>' + r.pj + '</td><td>' + r.pg + '</td><td>' + r.pe + '</td><td>' + r.pp + '</td><td>' + (r.gf - r.gc > 0 ? "+" : "") + (r.gf - r.gc) + '</td><td class="pts">' + r.pts + '</td></tr>';
       }).join("");
       return '<div class="grp">' + (g ? '<h3>Zona ' + esc(g) + '</h3>' : '') + '<table class="pos"><thead><tr><th></th><th></th><th>PJ</th><th>G</th><th>E</th><th>P</th><th>DG</th><th>Pts</th></tr></thead><tbody>' + rows + '</tbody></table></div>';
     }).join("");
-    if (t.qualify) body += '<div class="sub">' + (t.qualify === 1 ? "Clasifica el primero de cada zona" : "Clasifican los " + t.qualify + " primeros de cada zona") + (t.best4 ? " y el mejor " + ordWord(t) : "") + '</div>';
+    if (t.qualify) body += '<div class="sub">' + (t.qualify === 1 ? "Clasifica el primero de cada zona" : "Clasifican los " + t.qualify + " primeros de cada zona") + (t.best4 ? " y el mejor " + ordWord(t) + " (barra punteada)" : "") + '</div>';
   } else if (sc.kind === "b4") {
     var br = groupsOf(t).map(function (g) { var r = standings(t, g)[t.qualify]; if (r) r.zone = g; return r; }).filter(Boolean).sort(function (a, b) {
       return (b.pts - a.pts) || ((b.gf - b.gc) - (a.gf - a.gc)) || (b.gf - a.gf) || a.name.localeCompare(b.name);
@@ -415,12 +434,14 @@ function drawTV(screens, idx) {
   }
   var upd = new Date(state.updatedAt);
   var updTxt = "Actualizado " + fmtDate(upd.getFullYear() + "-" + pad(upd.getMonth() + 1) + "-" + pad(upd.getDate())) + " " + pad(upd.getHours()) + ":" + pad(upd.getMinutes());
-  var dots = screens.map(function (_, i) { return '<i class="' + (i === idx ? "on" : "") + '"></i>'; }).join("");
+  var dots = fixed ? "" : screens.map(function (_, i) { return '<i class="' + (i === idx ? "on" : "") + '"></i>'; }).join("");
+  var nts = activeNotices(); if (nts.length) tickerIdx = tickerIdx % nts.length;
+  var ticker = nts.length ? '<div class="ticker"><span class="tk-tag">Aviso</span><span id="tk-text">' + esc(nts[tickerIdx].text) + '</span></div>' : "";
   app.innerHTML =
-    '<div class="tv"><div class="tv-head"><img class="tv-shield" alt="" src="' + shieldFor(t) + '"><div class="tv-title">' + esc(t.name) + '</div><div class="tv-screen ' + (sc.cup || "") + '">' + (sc.cup ? trophy(sc.cup) : "") + esc(sc.label) + '</div></div>' +
-    '<div class="tv-body ' + cls + '">' + body + '</div>' +
-    '<div class="tv-foot"><span>' + esc(updTxt) + (sync.ok === false ? ". Sin conexión, datos guardados" : "") + (API ? ". Apretá OK para sincronizar" : "") + '</span><div class="dots">' + dots + '</div></div>' +
-    '<div class="bar" style="--dur:' + dur + 's"></div></div>';
+    '<div class="tv' + (nts.length ? " with-ticker" : "") + '"><div class="tv-head"><img class="tv-shield" alt="" src="' + shieldFor(t) + '"><div class="tv-titles"><div class="tv-title">' + esc(t.name) + '</div>' + (t.cat ? '<div class="tv-sub">' + esc(t.cat) + '</div>' : "") + '</div><div class="tv-screen ' + (sc.cup || "") + '">' + (sc.cup ? trophy(sc.cup) : "") + esc(sc.label) + '</div></div>' +
+    '<div class="tv-body ' + cls + '">' + body + '</div>' + ticker +
+    '<div class="tv-foot"><span>' + esc(updTxt) + (sync.ok === false ? ". Sin conexión, datos guardados" : "") + (API ? ". Apretá OK para sincronizar" : "") + (fixed ? ". Pantalla fija" : "") + '</span><div class="dots">' + dots + '</div></div>' +
+    (fixed ? "" : '<div class="bar" style="--dur:' + dur + 's"></div>') + '</div>';
 }
 
 /* ---------- admin ---------- */
@@ -436,14 +457,30 @@ function renderAdmin() {
   h += '<div class="seg">' + state.tournaments.map(function (x) {
     return '<button data-act="pick" data-id="' + x.id + '" aria-pressed="' + (x.id === ui.tid) + '">' + esc(x.name) + '</button>';
   }).join("") + '<button data-act="goNew" aria-pressed="false">+ Nuevo torneo</button></div>';
-  h += '<div class="tabs">' + [["partidos", "Partidos"], ["equipos", "Equipos"], ["datos", "Datos"]].map(function (x) {
+  h += '<div class="tabs">' + [["partidos", "Partidos"], ["equipos", "Equipos"], ["tv", "TV"], ["datos", "Datos"]].map(function (x) {
     return '<button data-act="tab" data-id="' + x[0] + '" aria-pressed="' + (ui.tab === x[0]) + '">' + x[1] + '</button>';
   }).join("") + '</div>';
-  h += ui.tab === "partidos" ? adminMatches(t) : ui.tab === "equipos" ? adminTeams(t) : adminData(t);
+  h += ui.tab === "partidos" ? adminMatches(t) : ui.tab === "equipos" ? adminTeams(t) : ui.tab === "tv" ? adminTV() : adminData(t);
   h += '</div>';
   document.getElementById("app").innerHTML = h;
 }
 function opts(arr, sel) { return arr.map(function (x) { return '<option' + (x === sel ? " selected" : "") + '>' + esc(x) + '</option>'; }).join(""); }
+function teamPick(id, t, cur) {
+  cur = (cur === "Por definir") ? "" : (cur || "");
+  var known = t.teams.some(function (x) { return x.name === cur; });
+  var other = cur && !known;
+  var o = '<option value=""' + (!cur ? " selected" : "") + '>— Por definir —</option>' +
+    t.teams.map(function (x) { return '<option value="' + esc(x.name) + '"' + (x.name === cur ? " selected" : "") + '>' + esc(x.name) + (x.group ? " (Zona " + esc(x.group) + ")" : "") + '</option>'; }).join("") +
+    '<option value="__o"' + (other ? " selected" : "") + '>Otro (escribir, ej. 1° Zona A)…</option>';
+  return '<select data-pick="' + id + '">' + o + '</select><input id="' + id + '" value="' + esc(cur) + '" placeholder="1° Zona A, Ganador 1..."' + (other ? "" : ' style="display:none"') + '>';
+}
+document.addEventListener("change", function (ev) {
+  var sel = ev.target && ev.target.getAttribute && ev.target.getAttribute("data-pick");
+  if (!sel) return;
+  var inp = document.getElementById(sel);
+  if (ev.target.value === "__o") { inp.style.display = ""; inp.value = ""; inp.focus(); }
+  else { inp.style.display = "none"; inp.value = ev.target.value; }
+});
 function adminMatches(t) {
   var e = ui.editing ? t.matches.filter(function (m) { return m.id === ui.editing; })[0] : null;
   var v = e || { phase: "Zona", group: "", home: "", away: "", date: "2026-12-05", time: "09:00", field: "" };
@@ -451,11 +488,10 @@ function adminMatches(t) {
   var h = '<div class="card"><h2>' + (e ? "Editar partido" : "Nuevo partido") + '</h2>' +
     '<div class="row two"><label class="f">Fase<select id="f-phase">' + opts(PHASES, v.phase) + '</select></label>' +
     '<label class="f">Zona<input id="f-group" value="' + esc(v.group) + '" placeholder="A, B..."></label></div>' +
-    '<datalist id="dl">' + names + '</datalist>' +
-    '<div class="row two"><label class="f">Local<input id="f-home" list="dl" value="' + esc(e ? (v.home && v.home.charAt(0) === "~" ? v.home.slice(1) : nameOf(t, v.home)) : "") + '" placeholder="Equipo o 1° Zona A"></label>' +
-    '<label class="f">Visitante<input id="f-away" list="dl" value="' + esc(e ? (v.away && v.away.charAt(0) === "~" ? v.away.slice(1) : nameOf(t, v.away)) : "") + '" placeholder="Equipo o 2° Zona B"></label></div>' +
+    '<div class="row two"><label class="f">Local' + teamPick('f-home', t, e ? (v.home && v.home.charAt(0) === '~' ? v.home.slice(1) : nameOf(t, v.home)) : '') + '</label>' +
+    '<label class="f">Visitante' + teamPick('f-away', t, e ? (v.away && v.away.charAt(0) === '~' ? v.away.slice(1) : nameOf(t, v.away)) : '') + '</label></div>' +
     '<div class="row two"><label class="f">Fecha<input id="f-date" type="date" value="' + esc(v.date) + '"></label>' +
-    '<label class="f">Hora<input id="f-time" type="time" value="' + esc(v.time) + '"></label></div>' +
+    '<label class="f">Hora<input id="f-time" class="t24" type="text" inputmode="numeric" maxlength="5" placeholder="HH:MM" value="' + esc(v.time) + '"></label></div>' +
     '<div class="row"><label class="f">Cancha<input id="f-field" value="' + esc(v.field) + '" placeholder="Cancha 1"></label></div>' +
     '<div class="actions"><button class="btn go" data-act="saveMatch">' + (e ? "Guardar cambios" : "Agregar partido") + '</button>' +
     (e ? '<button class="btn sec" data-act="cancelEdit">Cancelar</button>' : "") + '</div></div>';
@@ -473,7 +509,7 @@ function adminMatches(t) {
       '<div style="text-align:center">-</div>' +
       '<input inputmode="numeric" type="number" min="0" id="ag-' + m.id + '" value="' + (done ? esc(m.ag) : "") + '" aria-label="Goles visitante">' +
       '<div class="t">' + esc(nameOf(t, m.away)) + '</div></div>' +
-      '<div class="row three"><label class="f">Día<input type="date" id="dt-' + m.id + '" value="' + esc(m.date) + '"></label><label class="f">Hora<input type="time" id="tm-' + m.id + '" value="' + esc(m.time) + '"></label><label class="f">Cancha<input id="fd-' + m.id + '" value="' + esc(m.field) + '"></label></div>' +
+      '<div class="row three"><label class="f">Día<input type="date" id="dt-' + m.id + '" value="' + esc(m.date) + '"></label><label class="f">Hora<input class="t24" type="text" inputmode="numeric" maxlength="5" placeholder="HH:MM" id="tm-' + m.id + '" value="' + esc(m.time) + '"></label><label class="f">Cancha<input id="fd-' + m.id + '" value="' + esc(m.field) + '"></label></div>' +
       '<div class="actions"><button class="btn small go" data-act="score" data-id="' + m.id + '">Guardar</button>' +
       '<button class="btn small sec" data-act="edit" data-id="' + m.id + '">Editar</button>' +
       '<button class="btn small ' + (ui.armed === "dm" + m.id ? "warn" : "sec") + '" data-act="delMatch" data-id="' + m.id + '">' + (ui.armed === "dm" + m.id ? "Tocá de nuevo para borrar" : "Borrar") + '</button></div></div>';
@@ -496,6 +532,23 @@ function adminTeams(t) {
   }).join("") + '</div>';
   return h;
 }
+function adminTV() {
+  var notices = state.notices || [], pin = state.pinned, scr = buildScreens();
+  var h = '<div class="card"><h2>Avisos en la tele</h2><p class="note">Aparecen en una franja fija abajo, en todos los torneos. Si hay varios activos, se van alternando.</p>' +
+    '<div class="row"><label class="f">Nuevo aviso<input id="nt-text" maxlength="140" placeholder="Ej: Cancha 2 suspendida por lluvia"></label></div>' +
+    '<button class="btn go" data-act="addNotice">Agregar aviso</button></div>';
+  if (notices.length) h += '<div class="card"><h2>Avisos cargados</h2>' + notices.map(function (n) {
+    return '<div class="notice"><div class="nt ' + (n.on ? "" : "off") + '">' + esc(n.text) + '</div><div class="actions">' +
+      '<button class="btn small ' + (n.on ? "sec" : "go") + '" data-act="toggleNotice" data-id="' + n.id + '">' + (n.on ? "Ocultar" : "Mostrar") + '</button>' +
+      '<button class="btn small ' + (ui.armed === "dn" + n.id ? "warn" : "sec") + '" data-act="delNotice" data-id="' + n.id + '">' + (ui.armed === "dn" + n.id ? "Tocá de nuevo para borrar" : "Borrar") + '</button></div></div>';
+  }).join("") + '</div>';
+  h += '<div class="card"><h2>Fijar una pantalla</h2><p class="note">La tele deja de rotar y muestra solo esta pantalla hasta que elijas “Que rote sola”.</p>' +
+    '<div class="row"><label class="f">Pantalla<select id="pin-sel"><option value="">Que rote sola</option>' + scr.map(function (sc) {
+      var sel = pin && pin.tid === sc.t.id && pin.label === sc.label;
+      return '<option value="' + esc(sc.t.id + "|" + sc.label) + '"' + (sel ? " selected" : "") + '>' + esc(sc.t.name + ": " + sc.label) + '</option>';
+    }).join("") + '</select></label></div><button class="btn go" data-act="savePin">Aplicar</button></div>';
+  return h;
+}
 function newTCard() {
   return '<div class="card"><h2>Nuevo torneo</h2><div class="row"><label class="f">Nombre<input id="n-tname" placeholder="Ej: Copa Amistad"></label></div>' +
     '<button class="btn go" data-act="addT">Crear torneo</button></div>';
@@ -509,6 +562,7 @@ function serverCard() {
 }
 function adminData(t) {
   return newTCard() + (API ? serverCard() : '') + '<div class="card"><h2>Torneo</h2><div class="row"><label class="f">Nombre del torneo<input id="d-name" value="' + esc(t.name) + '"></label></div>' +
+    '<div class="row"><label class="f">Categoría (se ve debajo del título)<input id="d-cat" value="' + esc(t.cat || "") + '" placeholder="Cat. 2014"></label></div>' +
     '<div class="row two"><label class="f">Clasifican por zona<input id="d-q" type="number" min="0" value="' + esc(t.qualify || 0) + '"></label>' +
     '<label class="f">Clasifica el mejor del puesto siguiente<select id="d-b4"><option value="0"' + (t.best4 ? "" : " selected") + '>No</option><option value="1"' + (t.best4 ? " selected" : "") + '>Sí</option></select></label></div>' +
     '<div class="actions"><button class="btn" data-act="rename">Guardar torneo</button><button class="btn ' + (ui.armed === "delT" ? "warn" : "sec") + '" data-act="delT">' + (ui.armed === "delT" ? "Tocá de nuevo para eliminar" : "Eliminar torneo") + '</button></div></div>' +
@@ -571,10 +625,22 @@ document.addEventListener("click", function (ev) {
     state.tournaments = state.tournaments.filter(function (x) { return x.id !== ui.tid; });
     ui.tid = null; ui.tab = "partidos"; save(); toast("Torneo eliminado"); return renderAdmin();
   }
+  if (act === "addNotice") {
+    var ntx = val("nt-text").trim(); if (!ntx) return toast("Escribí el aviso");
+    (state.notices = state.notices || []).push({ id: uid(), text: ntx, on: true });
+    save(); toast("Aviso agregado"); return renderAdmin();
+  }
+  if (act === "toggleNotice") { (state.notices || []).forEach(function (n) { if (n.id === id) n.on = !n.on; }); save(); return renderAdmin(); }
+  if (act === "delNotice") { if (!arm("dn" + id)) return; state.notices = (state.notices || []).filter(function (n) { return n.id !== id; }); save(); return renderAdmin(); }
+  if (act === "savePin") {
+    var pv = val("pin-sel");
+    if (!pv) state.pinned = null; else { var pk = pv.indexOf("|"); state.pinned = { tid: pv.slice(0, pk), label: pv.slice(pk + 1) }; }
+    save(); toast(pv ? "Pantalla fijada" : "La tele vuelve a rotar"); return renderAdmin();
+  }
   if (act === "saveKey") { try { localStorage.setItem("efil-admin-key", val("d-key").trim()); } catch (e) {} return toast("Clave guardada"); }
   if (act === "syncNow") { toast("Sincronizando..."); push().then(function (ok) { toast(ok ? "Sincronizado" : "No se pudo: revisá la clave y la conexión"); renderAdmin(); }); return; }
   if (act === "rename") {
-    var nn = val("d-name").trim(); if (nn) t.name = nn;
+    var nn = val("d-name").trim(); if (nn) t.name = nn; t.cat = val("d-cat").trim();
     t.qualify = Math.max(0, parseInt(val("d-q"), 10) || 0); t.best4 = val("d-b4") === "1" && t.qualify > 0;
     save(); toast("Guardado"); return renderAdmin();
   }
@@ -644,6 +710,13 @@ document.addEventListener("keydown", function (e) {
 });
 window.addEventListener("storage", function (e) { if (e.key === KEY && (location.hash || "") === "#tv") state = load(); });
 route();
+
+document.addEventListener("input", function (e) {
+  var t = e.target;
+  if (!t || !t.classList || !t.classList.contains("t24")) return;
+  var d = t.value.replace(/\D/g, "").slice(0, 4);
+  t.value = d.length > 2 ? d.slice(0, 2) + ":" + d.slice(2) : d;
+});
 </script>
 </body>
 </html>
