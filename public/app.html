@@ -88,6 +88,55 @@ textarea { width: 100%; min-height: 140px; background: var(--bg); color: var(--i
 .toast { position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(18px + env(safe-area-inset-bottom, 0px)); background: var(--ink); color: var(--bg);
   padding: 10px 16px; border-radius: 999px; font-weight: 600; z-index: 20; }
 
+
+/* ---------- vista pública ---------- */
+.pub { max-width: 640px; margin: 0 auto; padding: 14px 14px 40px; }
+.pub-top { display: flex; align-items: center; gap: 12px; margin-bottom: 12px; }
+.pub-top img { height: 54px; width: auto; }
+.pub-top h1 { font-family: var(--display); font-size: 28px; margin: 0; line-height: 1; }
+.pub-top small { color: var(--muted); font-size: 13px; }
+.pub-top button { margin-left: auto; width: 46px; height: 46px; border-radius: 50%; border: 2px solid var(--line); background: var(--surface); font-size: 22px; line-height: 1; }
+.pub-notice { background: #fff3cd; color: #5c4400; border-left: 5px solid #f0b400; padding: 10px 12px; border-radius: 8px; margin-bottom: 8px; font-weight: 600; }
+.pub-seg { display: flex; gap: 8px; overflow-x: auto; padding: 2px 0 10px; }
+.pub-seg button { flex: 0 0 auto; padding: 10px 14px; border-radius: 999px; border: 2px solid var(--line); background: var(--surface); font-weight: 600; min-height: 44px; text-align: left; line-height: 1.1; }
+.pub-seg button small { display: block; font-weight: 500; font-size: 12px; opacity: .8; }
+.pub-seg button[aria-pressed="true"] { background: var(--brand); border-color: var(--brand); color: var(--brand-ink); }
+.pub-tabs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; margin-bottom: 12px; }
+.pub-tabs button { padding: 11px 2px; border: 0; border-bottom: 4px solid var(--line); background: transparent; font-weight: 600; font-size: 14px; min-height: 44px; }
+.pub-tabs button[aria-pressed="true"] { border-bottom-color: var(--accent); }
+.pub-team { margin-bottom: 12px; }
+.pub-empty { color: var(--muted); text-align: center; padding: 28px 8px; }
+.pub-foot { color: var(--muted); font-size: 13px; text-align: center; margin-top: 22px; line-height: 1.4; }
+.pcard { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 12px 8px 4px; margin-bottom: 12px; }
+.pcard h2 { font-family: var(--display); font-size: 22px; margin: 0 8px 6px; }
+table.ppos { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; font-size: 15px; }
+table.ppos th { color: var(--muted); font-weight: 500; font-size: 12px; text-align: center; padding: 4px 3px; }
+table.ppos td { text-align: center; padding: 9px 3px; border-top: 1px solid var(--line); }
+table.ppos td.n { color: var(--muted); width: 1%; padding-left: 8px; padding-right: 6px; }
+table.ppos td.nm, table.ppos th.nm { text-align: left; font-weight: 600; line-height: 1.15; }
+table.ppos td.c, table.ppos th.c { width: 1%; white-space: nowrap; padding-left: 5px; padding-right: 5px; }
+table.ppos td.pts { font-family: var(--display); font-size: 20px; font-weight: 700; color: var(--accent); }
+table.ppos tr.q td:first-child { box-shadow: inset 4px 0 0 var(--accent); }
+table.ppos tr.q2 td:first-child { background: repeating-linear-gradient(to bottom, var(--accent) 0 5px, transparent 5px 9px) no-repeat left top / 4px 100%; }
+table.ppos tr.me td.nm { color: var(--accent); }
+.pd { font-family: var(--display); font-size: 20px; margin: 16px 2px 8px; text-transform: capitalize; }
+.pd.ph { text-transform: none; }
+.pm { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; margin-bottom: 8px; }
+.pm-meta { color: var(--muted); font-size: 13px; margin-bottom: 7px; }
+.pm-row { display: grid; grid-template-columns: 1fr auto 1fr; gap: 10px; align-items: center; }
+.pm-t { font-weight: 600; line-height: 1.15; }
+.pm-t.r { text-align: right; }
+.pm-t.me { color: var(--accent); }
+.pm-s { font-family: var(--display); font-weight: 700; font-size: 26px; background: var(--ink); color: var(--bg); border-radius: 8px; padding: 2px 10px; min-width: 76px; text-align: center; white-space: nowrap; }
+.pm-s.time { background: transparent; color: var(--accent); border: 2px solid var(--accent); }
+.pm-s.vs { background: transparent; color: var(--muted); font-size: 18px; }
+.qrwrap { display: flex; align-items: center; justify-content: center; gap: 4em; padding-top: 1.5em; }
+.qrbox { width: 17em; height: 17em; background: #fff; padding: 1.1em; border-radius: 1em; border: .15em solid var(--line); flex: none; }
+.qrbox svg { width: 100%; height: 100%; display: block; }
+.qrtxt h2 { font-family: var(--display); font-size: 3em; line-height: 1.05; margin: 0 0 .4em; }
+.qrtxt p { font-size: 1.4em; color: var(--muted); max-width: 20em; margin: 0 0 .6em; line-height: 1.3; }
+.qrtxt p.url { color: var(--accent); font-weight: 600; }
+
 /* ---------- pantalla de TV ---------- */
 .tv { --bg: #e6eaef; --surface: #ffffff; --ink: #10243b; --muted: #55677c; --line: #c3ccd7; --accent: #0a74c9; --accent-ink: #ffffff;
   position: fixed; inset: 0; background: var(--bg); color: var(--ink); overflow: hidden;
@@ -295,15 +344,111 @@ function groupsOf(t) {
   return g.sort();
 }
 
+/* ---------- vista pública ---------- */
+var QR_SVG = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 33 33" shape-rendering="crispEdges"><path fill="#10243b" d="M0 0h1v1h-1zM1 0h1v1h-1zM2 0h1v1h-1zM3 0h1v1h-1zM4 0h1v1h-1zM5 0h1v1h-1zM6 0h1v1h-1zM11 0h1v1h-1zM16 0h1v1h-1zM19 0h1v1h-1zM20 0h1v1h-1zM21 0h1v1h-1zM22 0h1v1h-1zM23 0h1v1h-1zM26 0h1v1h-1zM27 0h1v1h-1zM28 0h1v1h-1zM29 0h1v1h-1zM30 0h1v1h-1zM31 0h1v1h-1zM32 0h1v1h-1zM0 1h1v1h-1zM6 1h1v1h-1zM11 1h1v1h-1zM12 1h1v1h-1zM15 1h1v1h-1zM16 1h1v1h-1zM18 1h1v1h-1zM20 1h1v1h-1zM21 1h1v1h-1zM26 1h1v1h-1zM32 1h1v1h-1zM0 2h1v1h-1zM2 2h1v1h-1zM3 2h1v1h-1zM4 2h1v1h-1zM6 2h1v1h-1zM8 2h1v1h-1zM9 2h1v1h-1zM14 2h1v1h-1zM15 2h1v1h-1zM16 2h1v1h-1zM20 2h1v1h-1zM21 2h1v1h-1zM26 2h1v1h-1zM28 2h1v1h-1zM29 2h1v1h-1zM30 2h1v1h-1zM32 2h1v1h-1zM0 3h1v1h-1zM2 3h1v1h-1zM3 3h1v1h-1zM4 3h1v1h-1zM6 3h1v1h-1zM8 3h1v1h-1zM9 3h1v1h-1zM11 3h1v1h-1zM12 3h1v1h-1zM15 3h1v1h-1zM18 3h1v1h-1zM19 3h1v1h-1zM22 3h1v1h-1zM23 3h1v1h-1zM26 3h1v1h-1zM28 3h1v1h-1zM29 3h1v1h-1zM30 3h1v1h-1zM32 3h1v1h-1zM0 4h1v1h-1zM2 4h1v1h-1zM3 4h1v1h-1zM4 4h1v1h-1zM6 4h1v1h-1zM8 4h1v1h-1zM9 4h1v1h-1zM11 4h1v1h-1zM12 4h1v1h-1zM13 4h1v1h-1zM14 4h1v1h-1zM15 4h1v1h-1zM16 4h1v1h-1zM20 4h1v1h-1zM21 4h1v1h-1zM22 4h1v1h-1zM23 4h1v1h-1zM26 4h1v1h-1zM28 4h1v1h-1zM29 4h1v1h-1zM30 4h1v1h-1zM32 4h1v1h-1zM0 5h1v1h-1zM6 5h1v1h-1zM8 5h1v1h-1zM10 5h1v1h-1zM11 5h1v1h-1zM12 5h1v1h-1zM14 5h1v1h-1zM19 5h1v1h-1zM21 5h1v1h-1zM22 5h1v1h-1zM26 5h1v1h-1zM32 5h1v1h-1zM0 6h1v1h-1zM1 6h1v1h-1zM2 6h1v1h-1zM3 6h1v1h-1zM4 6h1v1h-1zM5 6h1v1h-1zM6 6h1v1h-1zM8 6h1v1h-1zM10 6h1v1h-1zM12 6h1v1h-1zM14 6h1v1h-1zM16 6h1v1h-1zM18 6h1v1h-1zM20 6h1v1h-1zM22 6h1v1h-1zM24 6h1v1h-1zM26 6h1v1h-1zM27 6h1v1h-1zM28 6h1v1h-1zM29 6h1v1h-1zM30 6h1v1h-1zM31 6h1v1h-1zM32 6h1v1h-1zM8 7h1v1h-1zM9 7h1v1h-1zM11 7h1v1h-1zM12 7h1v1h-1zM16 7h1v1h-1zM18 7h1v1h-1zM19 7h1v1h-1zM20 7h1v1h-1zM21 7h1v1h-1zM23 7h1v1h-1zM24 7h1v1h-1zM0 8h1v1h-1zM2 8h1v1h-1zM3 8h1v1h-1zM4 8h1v1h-1zM5 8h1v1h-1zM6 8h1v1h-1zM9 8h1v1h-1zM10 8h1v1h-1zM12 8h1v1h-1zM13 8h1v1h-1zM17 8h1v1h-1zM19 8h1v1h-1zM22 8h1v1h-1zM24 8h1v1h-1zM26 8h1v1h-1zM27 8h1v1h-1zM28 8h1v1h-1zM29 8h1v1h-1zM30 8h1v1h-1zM0 9h1v1h-1zM1 9h1v1h-1zM2 9h1v1h-1zM3 9h1v1h-1zM9 9h1v1h-1zM10 9h1v1h-1zM11 9h1v1h-1zM12 9h1v1h-1zM13 9h1v1h-1zM16 9h1v1h-1zM17 9h1v1h-1zM19 9h1v1h-1zM21 9h1v1h-1zM23 9h1v1h-1zM24 9h1v1h-1zM26 9h1v1h-1zM27 9h1v1h-1zM29 9h1v1h-1zM30 9h1v1h-1zM31 9h1v1h-1zM32 9h1v1h-1zM0 10h1v1h-1zM1 10h1v1h-1zM2 10h1v1h-1zM6 10h1v1h-1zM7 10h1v1h-1zM8 10h1v1h-1zM9 10h1v1h-1zM10 10h1v1h-1zM11 10h1v1h-1zM13 10h1v1h-1zM14 10h1v1h-1zM15 10h1v1h-1zM16 10h1v1h-1zM17 10h1v1h-1zM20 10h1v1h-1zM21 10h1v1h-1zM22 10h1v1h-1zM24 10h1v1h-1zM25 10h1v1h-1zM26 10h1v1h-1zM28 10h1v1h-1zM30 10h1v1h-1zM31 10h1v1h-1zM0 11h1v1h-1zM2 11h1v1h-1zM4 11h1v1h-1zM5 11h1v1h-1zM13 11h1v1h-1zM17 11h1v1h-1zM18 11h1v1h-1zM19 11h1v1h-1zM21 11h1v1h-1zM22 11h1v1h-1zM26 11h1v1h-1zM28 11h1v1h-1zM29 11h1v1h-1zM30 11h1v1h-1zM0 12h1v1h-1zM2 12h1v1h-1zM4 12h1v1h-1zM5 12h1v1h-1zM6 12h1v1h-1zM7 12h1v1h-1zM11 12h1v1h-1zM12 12h1v1h-1zM14 12h1v1h-1zM15 12h1v1h-1zM16 12h1v1h-1zM22 12h1v1h-1zM23 12h1v1h-1zM24 12h1v1h-1zM25 12h1v1h-1zM27 12h1v1h-1zM28 12h1v1h-1zM29 12h1v1h-1zM0 13h1v1h-1zM1 13h1v1h-1zM2 13h1v1h-1zM4 13h1v1h-1zM5 13h1v1h-1zM7 13h1v1h-1zM9 13h1v1h-1zM12 13h1v1h-1zM13 13h1v1h-1zM15 13h1v1h-1zM18 13h1v1h-1zM23 13h1v1h-1zM24 13h1v1h-1zM26 13h1v1h-1zM27 13h1v1h-1zM30 13h1v1h-1zM31 13h1v1h-1zM32 13h1v1h-1zM3 14h1v1h-1zM4 14h1v1h-1zM5 14h1v1h-1zM6 14h1v1h-1zM7 14h1v1h-1zM9 14h1v1h-1zM10 14h1v1h-1zM12 14h1v1h-1zM14 14h1v1h-1zM15 14h1v1h-1zM16 14h1v1h-1zM17 14h1v1h-1zM20 14h1v1h-1zM22 14h1v1h-1zM24 14h1v1h-1zM25 14h1v1h-1zM26 14h1v1h-1zM27 14h1v1h-1zM30 14h1v1h-1zM31 14h1v1h-1zM1 15h1v1h-1zM2 15h1v1h-1zM3 15h1v1h-1zM4 15h1v1h-1zM7 15h1v1h-1zM10 15h1v1h-1zM11 15h1v1h-1zM14 15h1v1h-1zM15 15h1v1h-1zM18 15h1v1h-1zM19 15h1v1h-1zM20 15h1v1h-1zM21 15h1v1h-1zM22 15h1v1h-1zM25 15h1v1h-1zM26 15h1v1h-1zM27 15h1v1h-1zM30 15h1v1h-1zM0 16h1v1h-1zM2 16h1v1h-1zM5 16h1v1h-1zM6 16h1v1h-1zM8 16h1v1h-1zM9 16h1v1h-1zM15 16h1v1h-1zM17 16h1v1h-1zM18 16h1v1h-1zM19 16h1v1h-1zM20 16h1v1h-1zM22 16h1v1h-1zM23 16h1v1h-1zM24 16h1v1h-1zM25 16h1v1h-1zM27 16h1v1h-1zM28 16h1v1h-1zM32 16h1v1h-1zM0 17h1v1h-1zM1 17h1v1h-1zM2 17h1v1h-1zM3 17h1v1h-1zM4 17h1v1h-1zM8 17h1v1h-1zM13 17h1v1h-1zM14 17h1v1h-1zM16 17h1v1h-1zM18 17h1v1h-1zM19 17h1v1h-1zM20 17h1v1h-1zM21 17h1v1h-1zM22 17h1v1h-1zM23 17h1v1h-1zM26 17h1v1h-1zM27 17h1v1h-1zM29 17h1v1h-1zM30 17h1v1h-1zM31 17h1v1h-1zM32 17h1v1h-1zM0 18h1v1h-1zM2 18h1v1h-1zM4 18h1v1h-1zM5 18h1v1h-1zM6 18h1v1h-1zM7 18h1v1h-1zM10 18h1v1h-1zM11 18h1v1h-1zM12 18h1v1h-1zM13 18h1v1h-1zM14 18h1v1h-1zM15 18h1v1h-1zM18 18h1v1h-1zM20 18h1v1h-1zM26 18h1v1h-1zM27 18h1v1h-1zM28 18h1v1h-1zM30 18h1v1h-1zM31 18h1v1h-1zM0 19h1v1h-1zM2 19h1v1h-1zM5 19h1v1h-1zM9 19h1v1h-1zM11 19h1v1h-1zM13 19h1v1h-1zM14 19h1v1h-1zM19 19h1v1h-1zM20 19h1v1h-1zM21 19h1v1h-1zM24 19h1v1h-1zM27 19h1v1h-1zM28 19h1v1h-1zM29 19h1v1h-1zM30 19h1v1h-1zM31 19h1v1h-1zM0 20h1v1h-1zM2 20h1v1h-1zM3 20h1v1h-1zM4 20h1v1h-1zM5 20h1v1h-1zM6 20h1v1h-1zM8 20h1v1h-1zM11 20h1v1h-1zM13 20h1v1h-1zM15 20h1v1h-1zM18 20h1v1h-1zM19 20h1v1h-1zM22 20h1v1h-1zM23 20h1v1h-1zM24 20h1v1h-1zM25 20h1v1h-1zM28 20h1v1h-1zM29 20h1v1h-1zM0 21h1v1h-1zM2 21h1v1h-1zM3 21h1v1h-1zM4 21h1v1h-1zM7 21h1v1h-1zM11 21h1v1h-1zM12 21h1v1h-1zM14 21h1v1h-1zM15 21h1v1h-1zM16 21h1v1h-1zM17 21h1v1h-1zM19 21h1v1h-1zM20 21h1v1h-1zM21 21h1v1h-1zM23 21h1v1h-1zM25 21h1v1h-1zM26 21h1v1h-1zM29 21h1v1h-1zM32 21h1v1h-1zM0 22h1v1h-1zM2 22h1v1h-1zM3 22h1v1h-1zM6 22h1v1h-1zM7 22h1v1h-1zM9 22h1v1h-1zM10 22h1v1h-1zM13 22h1v1h-1zM14 22h1v1h-1zM17 22h1v1h-1zM20 22h1v1h-1zM25 22h1v1h-1zM27 22h1v1h-1zM29 22h1v1h-1zM31 22h1v1h-1zM0 23h1v1h-1zM2 23h1v1h-1zM3 23h1v1h-1zM4 23h1v1h-1zM8 23h1v1h-1zM10 23h1v1h-1zM11 23h1v1h-1zM13 23h1v1h-1zM14 23h1v1h-1zM16 23h1v1h-1zM18 23h1v1h-1zM19 23h1v1h-1zM21 23h1v1h-1zM25 23h1v1h-1zM27 23h1v1h-1zM29 23h1v1h-1zM30 23h1v1h-1zM31 23h1v1h-1zM32 23h1v1h-1zM0 24h1v1h-1zM4 24h1v1h-1zM6 24h1v1h-1zM7 24h1v1h-1zM10 24h1v1h-1zM11 24h1v1h-1zM16 24h1v1h-1zM17 24h1v1h-1zM22 24h1v1h-1zM23 24h1v1h-1zM24 24h1v1h-1zM25 24h1v1h-1zM26 24h1v1h-1zM27 24h1v1h-1zM28 24h1v1h-1zM8 25h1v1h-1zM9 25h1v1h-1zM10 25h1v1h-1zM12 25h1v1h-1zM13 25h1v1h-1zM16 25h1v1h-1zM17 25h1v1h-1zM19 25h1v1h-1zM20 25h1v1h-1zM24 25h1v1h-1zM28 25h1v1h-1zM30 25h1v1h-1zM32 25h1v1h-1zM0 26h1v1h-1zM1 26h1v1h-1zM2 26h1v1h-1zM3 26h1v1h-1zM4 26h1v1h-1zM5 26h1v1h-1zM6 26h1v1h-1zM10 26h1v1h-1zM12 26h1v1h-1zM15 26h1v1h-1zM16 26h1v1h-1zM17 26h1v1h-1zM20 26h1v1h-1zM21 26h1v1h-1zM22 26h1v1h-1zM23 26h1v1h-1zM24 26h1v1h-1zM26 26h1v1h-1zM28 26h1v1h-1zM30 26h1v1h-1zM31 26h1v1h-1zM0 27h1v1h-1zM6 27h1v1h-1zM8 27h1v1h-1zM9 27h1v1h-1zM11 27h1v1h-1zM12 27h1v1h-1zM13 27h1v1h-1zM15 27h1v1h-1zM16 27h1v1h-1zM17 27h1v1h-1zM18 27h1v1h-1zM20 27h1v1h-1zM21 27h1v1h-1zM23 27h1v1h-1zM24 27h1v1h-1zM28 27h1v1h-1zM29 27h1v1h-1zM30 27h1v1h-1zM32 27h1v1h-1zM0 28h1v1h-1zM2 28h1v1h-1zM3 28h1v1h-1zM4 28h1v1h-1zM6 28h1v1h-1zM8 28h1v1h-1zM10 28h1v1h-1zM13 28h1v1h-1zM14 28h1v1h-1zM15 28h1v1h-1zM16 28h1v1h-1zM22 28h1v1h-1zM24 28h1v1h-1zM25 28h1v1h-1zM26 28h1v1h-1zM27 28h1v1h-1zM28 28h1v1h-1zM29 28h1v1h-1zM31 28h1v1h-1zM32 28h1v1h-1zM0 29h1v1h-1zM2 29h1v1h-1zM3 29h1v1h-1zM4 29h1v1h-1zM6 29h1v1h-1zM8 29h1v1h-1zM9 29h1v1h-1zM11 29h1v1h-1zM12 29h1v1h-1zM13 29h1v1h-1zM14 29h1v1h-1zM15 29h1v1h-1zM18 29h1v1h-1zM19 29h1v1h-1zM20 29h1v1h-1zM25 29h1v1h-1zM28 29h1v1h-1zM30 29h1v1h-1zM31 29h1v1h-1zM32 29h1v1h-1zM0 30h1v1h-1zM2 30h1v1h-1zM3 30h1v1h-1zM4 30h1v1h-1zM6 30h1v1h-1zM8 30h1v1h-1zM10 30h1v1h-1zM12 30h1v1h-1zM13 30h1v1h-1zM15 30h1v1h-1zM16 30h1v1h-1zM17 30h1v1h-1zM20 30h1v1h-1zM22 30h1v1h-1zM23 30h1v1h-1zM24 30h1v1h-1zM26 30h1v1h-1zM27 30h1v1h-1zM29 30h1v1h-1zM30 30h1v1h-1zM0 31h1v1h-1zM6 31h1v1h-1zM9 31h1v1h-1zM12 31h1v1h-1zM13 31h1v1h-1zM15 31h1v1h-1zM18 31h1v1h-1zM21 31h1v1h-1zM25 31h1v1h-1zM28 31h1v1h-1zM29 31h1v1h-1zM30 31h1v1h-1zM0 32h1v1h-1zM1 32h1v1h-1zM2 32h1v1h-1zM3 32h1v1h-1zM4 32h1v1h-1zM5 32h1v1h-1zM6 32h1v1h-1zM8 32h1v1h-1zM9 32h1v1h-1zM10 32h1v1h-1zM11 32h1v1h-1zM14 32h1v1h-1zM15 32h1v1h-1zM17 32h1v1h-1zM19 32h1v1h-1zM22 32h1v1h-1zM23 32h1v1h-1zM24 32h1v1h-1zM27 32h1v1h-1zM29 32h1v1h-1zM31 32h1v1h-1z"/></svg>';
+var pub = { tid: null, tab: "pos", team: "", timer: null, loaded: false };
+try { var _ps = JSON.parse(localStorage.getItem("efil-pub") || "{}"); pub.tid = _ps.tid || null; pub.tab = _ps.tab || "pos"; } catch (e) {}
+function pubSave() { try { localStorage.setItem("efil-pub", JSON.stringify({ tid: pub.tid, tab: pub.tab })); } catch (e) {} }
+function hasCache() { try { var r = localStorage.getItem(KEY); return !!(r && JSON.parse(r).tournaments); } catch (e) { return false; } }
+function updText() {
+  var u = new Date(state.updatedAt);
+  return "Actualizado " + fmtDate(u.getFullYear() + "-" + pad(u.getMonth() + 1) + "-" + pad(u.getDate())) + " " + pad(u.getHours()) + ":" + pad(u.getMinutes());
+}
+function pubMatch(t, m) {
+  var done = played(m);
+  var meta = [m.phase === "Zona" ? (m.group ? "Zona " + m.group : "Zona") : m.phase];
+  if (m.date) meta.push(fmtDate(m.date));
+  if (!done && m.time) meta.push(m.time + " hs");
+  if (m.field) meta.push(m.field);
+  var mid = done ? '<span class="pm-s">' + esc(m.hg) + ' - ' + esc(m.ag) + '</span>' : (m.time ? '<span class="pm-s time">' + esc(m.time) + '</span>' : '<span class="pm-s vs">vs</span>');
+  return '<div class="pm"><div class="pm-meta">' + esc(meta.join(" · ")) + '</div><div class="pm-row"><span class="pm-t r' + (pub.team && m.home === pub.team ? " me" : "") + '">' + esc(nameOf(t, m.home)) + '</span>' + mid + '<span class="pm-t' + (pub.team && m.away === pub.team ? " me" : "") + '">' + esc(nameOf(t, m.away)) + '</span></div></div>';
+}
+function pubList(t, list, empty, byDate) {
+  if (pub.team) list = list.filter(function (m) { return m.home === pub.team || m.away === pub.team; });
+  if (!list.length) return '<div class="pub-empty">' + empty + '</div>';
+  var last = null;
+  return list.map(function (m) {
+    var h = "";
+    if (byDate && m.date !== last) { last = m.date; h = '<h3 class="pd">' + esc(m.date ? fmtDate(m.date) : "Sin fecha") + '</h3>'; }
+    return h + pubMatch(t, m);
+  }).join("");
+}
+function pubBody(t) {
+  if (pub.tab === "pos") {
+    var gs = groupsOf(t);
+    if (!t.teams.length) return '<div class="pub-empty">Todavía no hay equipos cargados.</div>';
+    var h = gs.map(function (g) {
+      var rows = standings(t, g).map(function (r, i) {
+        var rc = (t.qualify ? (i < t.qualify ? "q" : (t.best4 && i === t.qualify ? "q2" : "")) : "") + (pub.team && r.id === pub.team ? " me" : "");
+        var dg = r.gf - r.gc;
+        return '<tr class="' + rc + '"><td class="n">' + (i + 1) + '</td><td class="nm">' + esc(r.name) + '</td><td class="c">' + r.pj + '</td><td class="c">' + r.pg + '</td><td class="c">' + r.pe + '</td><td class="c">' + r.pp + '</td><td class="c">' + (dg > 0 ? "+" : "") + dg + '</td><td class="c pts">' + r.pts + '</td></tr>';
+      }).join("");
+      return '<div class="pcard">' + (g ? '<h2>Zona ' + esc(g) + '</h2>' : '') + '<table class="ppos"><thead><tr><th></th><th class="nm"></th><th class="c">PJ</th><th class="c">G</th><th class="c">E</th><th class="c">P</th><th class="c">DG</th><th class="c">Pts</th></tr></thead><tbody>' + rows + '</tbody></table></div>';
+    }).join("");
+    if (t.qualify) h += '<p class="pub-foot">' + (t.qualify === 1 ? "Clasifica el primero de cada zona" : "Clasifican los " + t.qualify + " primeros de cada zona") + (t.best4 ? " y el mejor " + ordWord(t) + " (barra punteada)" : "") + '.</p>';
+    return h;
+  }
+  if (pub.tab === "res") return pubList(t, t.matches.filter(played).sort(function (a, b) { return cmpWhen(b, a); }), "Todavía no hay resultados.", true);
+  if (pub.tab === "prox") return pubList(t, t.matches.filter(function (m) { return !played(m) && scheduled(m); }).sort(cmpWhen), "No hay partidos programados.", true);
+  var out = "";
+  PHASES.forEach(function (p) {
+    if (p === "Zona") return;
+    var ms = t.matches.filter(function (m) { return m.phase === p; }).sort(cmpWhen);
+    if (pub.team) ms = ms.filter(function (m) { return m.home === pub.team || m.away === pub.team; });
+    if (!ms.length) return;
+    out += '<h3 class="pd ph">' + esc(p) + '</h3>' + ms.map(function (m) { return pubMatch(t, m); }).join("");
+  });
+  return out || '<div class="pub-empty">Todavía no se definieron los cruces.</div>';
+}
+function renderPublic() {
+  var app = document.getElementById("app"), y = window.scrollY;
+  if (API && !hasCache() && !pub.loaded) { app.innerHTML = '<div class="pub"><div class="pub-empty">Cargando torneos…</div></div>'; return; }
+  if (API && !hasCache() && pub.loaded === "fail") { app.innerHTML = '<div class="pub"><div class="pub-empty">No se pudo conectar. Revisá tu internet y tocá actualizar.<br><br><button class="btn" data-pub="refresh">Actualizar</button></div></div>'; return; }
+  var ts = state.tournaments.filter(function (t) { return t.teams.length || t.matches.length; });
+  var top = '<div class="pub"><div class="pub-top"><img alt="" src="' + SHIELD + '"><div><h1>Torneos EFIL</h1><small>' + esc(updText()) + '</small></div><button data-pub="refresh" aria-label="Actualizar">↻</button></div>';
+  if (!ts.length) { app.innerHTML = top + '<div class="pub-empty">Todavía no hay torneos cargados.</div></div>'; return; }
+  var t = ts.filter(function (x) { return x.id === pub.tid; })[0] || ts[0];
+  pub.tid = t.id;
+  if (pub.team && !t.teams.some(function (x) { return x.id === pub.team; })) pub.team = "";
+  var h = top + activeNotices().map(function (n) { return '<div class="pub-notice">' + esc(n.text) + '</div>'; }).join("");
+  if (ts.length > 1) h += '<div class="pub-seg">' + ts.map(function (x) { return '<button data-pub="t" data-id="' + x.id + '" aria-pressed="' + (x.id === t.id) + '">' + esc(x.name) + (x.cat ? '<small>' + esc(x.cat) + '</small>' : "") + '</button>'; }).join("") + '</div>';
+  else if (t.cat) h += '<p class="pub-foot" style="margin:0 0 10px;text-align:left"><b>' + esc(t.name) + '</b> · ' + esc(t.cat) + '</p>';
+  h += '<div class="pub-tabs">' + [["pos", "Posiciones"], ["res", "Resultados"], ["prox", "Próximos"], ["cru", "Cruces"]].map(function (x) { return '<button data-pub="tab" data-id="' + x[0] + '" aria-pressed="' + (pub.tab === x[0]) + '">' + x[1] + '</button>'; }).join("") + '</div>';
+  if (t.teams.length) h += '<div class="pub-team"><select data-pubteam="1" aria-label="Elegí tu equipo"><option value="">Todos los equipos</option>' + t.teams.slice().sort(function (a, b) { return a.name.localeCompare(b.name); }).map(function (x) { return '<option value="' + x.id + '"' + (x.id === pub.team ? " selected" : "") + '>' + esc(x.name) + '</option>'; }).join("") + '</select></div>';
+  h += pubBody(t) + '<p class="pub-foot">Los resultados los carga el club. Se actualizan solos cada 2 minutos.</p></div>';
+  app.innerHTML = h;
+  window.scrollTo(0, y);
+}
+function startPublic() {
+  pub.loaded = hasCache();
+  renderPublic();
+  function sync() { pull().then(function (ok) { pub.loaded = ok ? true : (hasCache() ? true : "fail"); state = load(); if ((location.hash || "") === "#publico") renderPublic(); }); }
+  sync();
+  pub.timer = setInterval(sync, 120000);
+}
+document.addEventListener("click", function (ev) {
+  var b = ev.target.closest ? ev.target.closest("[data-pub]") : null;
+  if (!b) return;
+  var k = b.getAttribute("data-pub");
+  if (k === "t") { pub.tid = b.getAttribute("data-id"); pub.team = ""; pubSave(); renderPublic(); }
+  else if (k === "tab") { pub.tab = b.getAttribute("data-id"); pubSave(); renderPublic(); }
+  else if (k === "refresh") { pub.loaded = hasCache() ? true : false; pull().then(function (ok) { pub.loaded = ok ? true : (hasCache() ? true : "fail"); state = load(); renderPublic(); }); }
+});
+document.addEventListener("change", function (ev) {
+  if (ev.target && ev.target.getAttribute && ev.target.getAttribute("data-pubteam")) { pub.team = ev.target.value; renderPublic(); }
+});
+
 /* ---------- router ---------- */
 function route() {
   if (tvTimer) { clearInterval(tvTimer); tvTimer = null; }
   if (tvSync) { clearInterval(tvSync); tvSync = null; }
+  if (pub.timer) { clearInterval(pub.timer); pub.timer = null; }
   if (tvTicker) { clearInterval(tvTicker); tvTicker = null; }
   document.body.classList.remove("is-tv");
   var h = (location.hash || "").replace("#", "");
   state = load();
   if (h === "tv") { document.body.classList.add("is-tv"); return startTV(); }
+  if (h === "publico") return startPublic();
   if (h === "admin") {
     renderAdmin();
     if (API) { (getPending() ? push() : Promise.resolve()).then(pull).then(function () { state = load(); renderAdmin(); }); }
@@ -317,7 +462,8 @@ function renderHome() {
   document.getElementById("app").innerHTML =
     '<div class="home"><img class="shield" alt="Escudo de EFIL" src="' + SHIELD + '"><h1>Torneos EFIL</h1>' +
     '<p>Cargá resultados y horarios desde el celular. La pantalla de la tele los va rotando sola.</p>' +
-    '<a class="big-link" href="#admin">Cargar resultados<small>Panel para el celular</small></a>' +
+    '<a class="big-link" href="#publico">Ver torneos<small>Posiciones, resultados y próximos partidos</small></a>' +
+    '<a class="big-link alt" href="#admin">Cargar resultados<small>Panel para el celular</small></a>' +
     '<a class="big-link alt" href="#tv">Ver pantalla de TV<small>Rota posiciones, resultados, próximos partidos y cruces</small></a></div>';
 }
 
@@ -383,6 +529,7 @@ function buildScreens() {
       if (t.matches.some(function (m) { return g.phases.indexOf(m.phase) >= 0; })) s.push({ t: t, kind: "cru", label: g.label, phases: g.phases, cup: g.cup });
     });
   });
+  if (s.length) s.push({ t: { id: "_qr", name: "Torneos EFIL", teams: [], matches: [] }, kind: "qr", label: "En tu celular" });
   return s;
 }
 function mrow(t, m, mode, dense) {
@@ -400,7 +547,9 @@ function drawTV(screens, idx, fixed) {
     return;
   }
   var sc = screens[idx], t = sc.t, body = "", cls = "";
-  if (sc.kind === "pos") {
+  if (sc.kind === "qr") {
+    body = '<div class="qrwrap"><div class="qrbox">' + QR_SVG + '</div><div class="qrtxt"><h2>Seguí el torneo desde tu celular</h2><p>Escaneá el código con la cámara: posiciones, resultados y próximos partidos al instante.</p><p class="url">efil-torneos-tv.vercel.app</p></div></div>';
+  } else if (sc.kind === "pos") {
     var gs = sc.groups;
     cls = gs.length === 3 ? "cols3 compact" : (gs.length === 2 ? "cols2" : "");
     body = gs.map(function (g) {
