@@ -184,8 +184,8 @@ table.pos .zn { color: var(--muted); font-size: .7em; font-weight: 500; margin-l
 .compact table.pos td.pts { font-size: 1.5em; padding-left: .3em; }
 .row.three { grid-template-columns: 1.3fr 1fr 1fr; }
 .grp h3.ph { color: var(--ink); font-size: 2em; margin: 0 0 .4em; }
-.dense .mrow { padding: .3em .8em; gap: .6em; }
-.dense .mrow .tm { font-size: 1.1em; }
+.dense .mrow { padding: .22em .8em; gap: .6em; }
+.dense .mrow .tm { font-size: 1em; line-height: 1.1; }
 .dense .list { gap: .3em; }
 .dense .board { font-size: 1.35em; }
 .dense .when { display: flex; align-items: baseline; gap: .5em; justify-content: center; white-space: nowrap; }
@@ -198,8 +198,10 @@ table.pos .zn { color: var(--muted); font-size: .7em; font-weight: 500; margin-l
 .notice { border-top: 1px solid var(--line); padding: 10px 0; }
 .notice .nt { margin-bottom: 8px; line-height: 1.35; }
 .notice .nt.off { opacity: .5; text-decoration: line-through; }
-.tv-foot { display: flex; align-items: center; gap: 1em; margin-top: 1em; color: var(--muted); font-size: .95em; }
-.dots { display: flex; gap: .4em; margin-left: auto; }
+.tv-foot { display: flex; align-items: flex-end; gap: 1em; margin-top: .6em; color: var(--muted); font-size: .95em; }
+.dots { display: flex; gap: .4em; margin-left: auto; margin-bottom: .3em; }
+.foot-qr { display: flex; align-items: center; gap: .7em; margin-left: 1em; text-align: right; line-height: 1.15; font-weight: 600; color: var(--ink); }
+.foot-qr svg { width: 3.4em; height: 3.4em; background: #fff; padding: .2em; border-radius: .35em; border: .1em solid var(--line); display: block; flex: none; }
 .dots i { width: .6em; height: .6em; border-radius: 50%; background: var(--line); }
 .dots i.on { background: var(--accent); }
 .is-tv .toast { font-size: 2vw; padding: .5em 1.2em; }
@@ -521,9 +523,9 @@ function buildScreens() {
       pg.forEach(function (g, i) { s.push({ t: t, kind: "pos", groups: g, label: "Posiciones" + (pg.length > 1 ? " " + (i + 1) + "/" + pg.length : "") }); });
       if (t.best4 && t.qualify > 0 && t.matches.some(function (m) { return m.phase === "Zona" && played(m); })) s.push({ t: t, kind: "b4", label: "Mejores " + ordWord(t) + "s" });
     }
-    var pr = paged(t.matches.filter(played).sort(function (a, b) { return cmpWhen(b, a); }), 6, 2);
+    var pr = paged(t.matches.filter(played).sort(function (a, b) { return cmpWhen(b, a); }), 5, 3);
     pr.forEach(function (it, i) { s.push({ t: t, kind: "res", items: it, label: "Resultados" + (pr.length > 1 ? " " + (i + 1) + "/" + pr.length : "") }); });
-    var pn = paged(t.matches.filter(function (m) { return !played(m) && scheduled(m); }).sort(cmpWhen), 6, 2);
+    var pn = paged(t.matches.filter(function (m) { return !played(m) && scheduled(m); }).sort(cmpWhen), 5, 3);
     pn.forEach(function (it, i) { s.push({ t: t, kind: "prox", items: it, label: "Próximos partidos" + (pn.length > 1 ? " " + (i + 1) + "/" + pn.length : "") }); });
     KO_GROUPS.forEach(function (g) {
       if (t.matches.some(function (m) { return g.phases.indexOf(m.phase) >= 0; })) s.push({ t: t, kind: "cru", label: g.label, phases: g.phases, cup: g.cup });
@@ -589,7 +591,7 @@ function drawTV(screens, idx, fixed) {
   app.innerHTML =
     '<div class="tv' + (nts.length ? " with-ticker" : "") + '"><div class="tv-head"><img class="tv-shield" alt="" src="' + shieldFor(t) + '"><div class="tv-titles"><div class="tv-title">' + esc(t.name) + '</div>' + (t.cat ? '<div class="tv-sub">' + esc(t.cat) + '</div>' : "") + '</div><div class="tv-screen ' + (sc.cup || "") + '">' + (sc.cup ? trophy(sc.cup) : "") + esc(sc.label) + '</div></div>' +
     '<div class="tv-body ' + cls + '">' + body + '</div>' + ticker +
-    '<div class="tv-foot"><span>' + esc(updTxt) + (sync.ok === false ? ". Sin conexión, datos guardados" : "") + (API ? ". Apretá OK para sincronizar" : "") + (fixed ? ". Pantalla fija" : "") + '</span><div class="dots">' + dots + '</div></div>' +
+    '<div class="tv-foot"><span>' + esc(updTxt) + (sync.ok === false ? ". Sin conexión, datos guardados" : "") + (API ? ". Apretá OK para sincronizar" : "") + (fixed ? ". Pantalla fija" : "") + '</span><div class="dots">' + dots + '</div>' + (sc.kind === "qr" ? "" : '<div class="foot-qr"><span>Seguí el torneo<br>en tu celular</span>' + QR_SVG + '</div>') + '</div>' +
     (fixed ? "" : '<div class="bar" style="--dur:' + dur + 's"></div>') + '</div>';
 }
 
