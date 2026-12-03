@@ -348,9 +348,41 @@ function pushSoon() {
 function pad(n) { return (n < 10 ? "0" : "") + n; }
 function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
 function tById(id) { return state.tournaments.filter(function (t) { return t.id === id; })[0] || state.tournaments[0]; }
+var KO_ALIAS = { "octavos": "Octavos", "cuartos": "Cuartos", "semifinal": "Semifinal", "semi oro": "Semifinal Oro", "semifinal oro": "Semifinal Oro", "semi plata": "Semifinal Plata", "semifinal plata": "Semifinal Plata" };
+function zoneDone(t, g) {
+  var zm = t.matches.filter(function (m) { return m.phase === "Zona" && (m.group || "") === g; });
+  return zm.length > 0 && zm.every(played);
+}
+/* Cruces automáticos: devuelve el id del equipo si el puesto o el ganador ya está definido, si no null */
+function resolveRef(t, ref, d) {
+  if (!ref) return null;
+  if (ref.charAt(0) !== "~") return t.teams.some(function (x) { return x.id === ref; }) ? ref : null;
+  if ((d || 0) > 8) return null;
+  var tx = ref.slice(1).trim(), m, r;
+  if ((m = /^(\d+)\s*°\s*de la tabla$/i.exec(tx))) {
+    var gs = groupsOf(t);
+    if (gs.length !== 1 || !zoneDone(t, gs[0])) return null;
+    r = standings(t, gs[0])[+m[1] - 1]; return r ? r.id : null;
+  }
+  if ((m = /^(\d+)\s*°\s*Zona\s+(.+)$/i.exec(tx))) {
+    var zn = m[2].trim().toLowerCase(), g = groupsOf(t).filter(function (x) { return x.toLowerCase() === zn; })[0];
+    if (g === undefined || !zoneDone(t, g)) return null;
+    r = standings(t, g)[+m[1] - 1]; return r ? r.id : null;
+  }
+  if ((m = /^(Ganador|Perdedor)\s+(.+?)\s+(\d+)$/i.exec(tx))) {
+    var ph = KO_ALIAS[m[2].toLowerCase()];
+    if (!ph) return null;
+    var mm = t.matches.filter(function (x) { return x.phase === ph; })[+m[3] - 1];
+    if (!mm || !played(mm) || +mm.hg === +mm.ag) return null;
+    var h = resolveRef(t, mm.home, (d || 0) + 1), a = resolveRef(t, mm.away, (d || 0) + 1);
+    if (!h || !a) return null;
+    return (m[1].toLowerCase() === "ganador") === (+mm.hg > +mm.ag) ? h : a;
+  }
+  return null;
+}
 function nameOf(t, ref) {
   if (!ref) return "Por definir";
-  if (ref.charAt(0) === "~") return ref.slice(1);
+  if (ref.charAt(0) === "~") { var rid = resolveRef(t, ref, 0); return rid ? nameOf(t, rid) : ref.slice(1); }
   var o = t.teams.filter(function (x) { return x.id === ref; })[0];
   return o ? o.name : "Por definir";
 }
