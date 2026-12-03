@@ -197,6 +197,15 @@ table.pos .zn { color: var(--muted); font-size: .7em; font-weight: 500; margin-l
 .ticker { display: flex; align-items: center; gap: .9em; margin-top: .8em; padding: .4em .9em; background: var(--accent); color: var(--accent-ink); border-radius: .4em; font-size: 1.35em; font-weight: 600; line-height: 1.2; }
 .tk-tag { background: var(--accent-ink); color: var(--accent); padding: .05em .6em; border-radius: .3em; font-family: var(--display); font-weight: 700; flex: none; }
 .tv.with-ticker { font-size: clamp(12px, 1.4vw, 32px); }
+.tv-body.wel { display: flex; flex-direction: column; gap: 1.2em; }
+.wel-intro { font-size: 1.5em; font-weight: 600; color: var(--ink); }
+.wel-intro small { display: block; font-size: .7em; font-weight: 500; color: var(--muted); margin-top: .2em; }
+.wgrid { flex: 1; min-height: 0; display: grid; gap: 1.2em; }
+.wcard { background: var(--c); color: #fff; border-radius: .7em; padding: 1.1em 1.2em; display: flex; flex-direction: column; justify-content: center; gap: .5em; box-shadow: 0 .15em .5em rgba(16,36,59,.18); }
+.wcard .wc-cat { align-self: flex-start; background: rgba(255,255,255,.22); border-radius: .4em; padding: .05em .6em; font-family: var(--display); font-weight: 700; font-size: 1.5em; letter-spacing: .02em; }
+.wcard .wc-name { font-family: var(--display); font-weight: 700; font-size: 2.3em; line-height: 1.02; }
+.wcard .wc-meta { font-size: 1.1em; font-weight: 500; opacity: .92; }
+.tv.with-ticker .tv-body.wel { gap: .8em; }
 .tv.with-ticker .tv-body { padding-top: .8em; gap: 1.1em; }
 .tv.with-ticker table.pos td { padding-top: .3em; padding-bottom: .3em; }
 .tv.with-ticker table.pos th { padding-top: .2em; padding-bottom: .2em; }
@@ -635,6 +644,7 @@ function buildScreens() {
     });
   });
   if (s.length) s.push({ t: { id: "_qr", name: "Torneos EFIL", teams: [], matches: [] }, kind: "qr", label: "En tu celular" });
+  if (s.length) s.unshift({ t: { id: "_wel", name: "Torneo Nacional de Fútbol Infantil EFIL 2026", color: "azul", teams: [], matches: [] }, kind: "wel", label: "¡Bienvenidos!" });
   return s;
 }
 function mrow(t, m, mode, dense) {
@@ -652,7 +662,14 @@ function drawTV(screens, idx, fixed) {
     return;
   }
   var sc = screens[idx], t = sc.t, body = "", cls = "";
-  if (sc.kind === "qr") {
+  if (sc.kind === "wel") {
+    var wts = state.tournaments;
+    cls = "wel";
+    body = '<div class="wel-intro">' + (wts.length === 1 ? 'Este es el torneo' : 'Estos son los ' + wts.length + ' torneos') + ' que se juegan en nuestro club<small>Escuela de Fútbol Infantil de Lobos · Diciembre 2026</small></div>' +
+      '<div class="wgrid" style="grid-template-columns:repeat(' + Math.min(Math.max(wts.length, 1), 4) + ',1fr)">' + wts.map(function (x) {
+        return '<div class="wcard" style="--c:' + tcolor(x) + '">' + (x.cat ? '<span class="wc-cat">' + esc(x.cat) + '</span>' : '') + '<div class="wc-name">' + esc(x.name) + '</div><div class="wc-meta">' + (x.teams.length ? x.teams.length + ' equipos · ' + x.matches.filter(function (m) { return m.phase === "Zona"; }).length + ' partidos' : 'Próximamente') + '</div></div>';
+      }).join("") + '</div>';
+  } else if (sc.kind === "qr") {
     body = '<div class="qrwrap"><div class="qrbox">' + QR_SVG + '</div><div class="qrtxt"><h2>Seguí el torneo desde tu celular</h2><p>Escaneá el código con la cámara: posiciones, resultados y próximos partidos al instante.</p><p class="url">efil-torneos-tv.vercel.app</p></div></div>';
   } else if (sc.kind === "pos") {
     var gs = sc.groups;
@@ -700,7 +717,7 @@ function drawTV(screens, idx, fixed) {
   app.innerHTML =
     '<div class="tv' + (nts.length ? " with-ticker" : "") + '" style="--accent:' + tcolor(t) + '"><div class="tv-head"><img class="tv-shield" alt="" src="' + shieldFor(t) + '"><div class="tv-titles"><div class="tv-title">' + esc(t.name) + '</div>' + (t.cat ? '<div class="tv-sub">' + esc(t.cat) + '</div>' : "") + '</div><div class="tv-screen ' + (sc.cup || "") + '">' + (sc.cup ? trophy(sc.cup) : "") + esc(sc.label) + '</div></div>' +
     '<div class="tv-body ' + cls + '">' + body + '</div>' + ticker +
-    '<div class="tv-foot"><span>' + esc(updTxt) + (sync.ok === false ? ". Sin conexión, datos guardados" : "") + (API ? ". Apretá OK para sincronizar" : "") + (fixed ? ". Pantalla fija" : "") + '</span><div class="dots">' + dots + '</div>' + (sc.kind === "qr" ? "" : '<div class="foot-qr"><span>Seguí el torneo<br>en tu celular</span>' + QR_SVG + '</div>') + '</div>' +
+    '<div class="tv-foot"><span>' + esc(updTxt) + (sync.ok === false ? ". Sin conexión, datos guardados" : "") + (API ? ". Apretá OK para sincronizar" : "") + (fixed ? ". Pantalla fija" : "") + '</span><div class="dots">' + dots + '</div></div>' +
     (fixed ? "" : '<div class="bar" style="--dur:' + dur + 's"></div>') + '</div>';
 }
 
