@@ -325,7 +325,7 @@ function pull() {
     .then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
     .then(function (remote) {
       if (!remote || !remote.tournaments) throw new Error("datos inválidos");
-      sync.ok = true;
+      sync.ok = true; sync.at = Date.now();
       if (!getPending()) { state = remote; persist(); }
       return true;
     })
@@ -619,7 +619,7 @@ function startTV() {
   tick();
   pull().then(function (ok) { if (ok) { idx = -1; tick(); } });
   tvTimer = setInterval(tick, Math.max(5, +state.rotation || 12) * 1000);
-  tvSync = setInterval(function () { pull(); }, 5 * 60 * 1000);
+  tvSync = setInterval(function () { pull(); }, 30 * 1000);
   tvTicker = setInterval(function () {
     var a = activeNotices(); if (a.length < 2) return;
     tickerIdx = (tickerIdx + 1) % a.length;
@@ -749,7 +749,7 @@ function drawTV(screens, idx, fixed) {
   app.innerHTML =
     '<div class="tv' + (nts.length ? " with-ticker" : "") + '" style="--accent:' + tcolor(t) + '"><div class="tv-head"><img class="tv-shield" alt="" src="' + shieldFor(t) + '"><div class="tv-titles"><div class="tv-title">' + esc(t.name) + '</div>' + (t.cat ? '<div class="tv-sub">' + esc(t.cat) + '</div>' : "") + '</div><div class="tv-screen ' + (sc.cup || "") + '">' + (sc.cup ? trophy(sc.cup) : "") + esc(sc.label) + '</div></div>' +
     '<div class="tv-body ' + cls + '">' + body + '</div>' + ticker +
-    '<div class="tv-foot"><span>' + esc(updTxt) + (sync.ok === false ? ". Sin conexión, datos guardados" : "") + (API ? ". Apretá OK para sincronizar" : "") + (fixed ? ". Pantalla fija" : "") + '</span><div class="dots">' + dots + '</div></div>' +
+    '<div class="tv-foot"><span>' + esc(updTxt) + (sync.ok === false ? ". Sin conexión, datos guardados" : "") + (API && sync.at ? ". Sincronizado " + pad(new Date(sync.at).getHours()) + ":" + pad(new Date(sync.at).getMinutes()) : "") + (fixed ? ". Pantalla fija" : "") + '</span><div class="dots">' + dots + '</div></div>' +
     (fixed ? "" : '<div class="bar" style="--dur:' + dur + 's"></div>') + '</div>';
 }
 
