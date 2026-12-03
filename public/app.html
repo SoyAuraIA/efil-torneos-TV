@@ -100,9 +100,10 @@ textarea { width: 100%; min-height: 140px; background: var(--bg); color: var(--i
 .pub-seg { display: flex; gap: 8px; overflow-x: auto; padding: 2px 0 10px; }
 .pub-seg button { flex: 0 0 auto; padding: 10px 14px; border-radius: 999px; border: 2px solid var(--line); background: var(--surface); font-weight: 600; min-height: 44px; text-align: left; line-height: 1.1; }
 .pub-seg button small { display: block; font-weight: 500; font-size: 12px; opacity: .8; }
-.pub-seg button[aria-pressed="true"] { background: var(--brand); border-color: var(--brand); color: var(--brand-ink); }
-.pub-tabs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; margin-bottom: 12px; }
-.pub-tabs button { padding: 11px 2px; border: 0; border-bottom: 4px solid var(--line); background: transparent; font-weight: 600; font-size: 14px; min-height: 44px; }
+.pub-seg button { border-left: 8px solid var(--c, var(--line)); }
+.pub-seg button[aria-pressed="true"] { background: var(--c, var(--brand)); border-color: var(--c, var(--brand)); color: #fff; }
+.pub-tabs { display: grid; grid-template-columns: repeat(5, 1fr); gap: 2px; margin-bottom: 12px; }
+.pub-tabs button { padding: 11px 0; border: 0; border-bottom: 4px solid var(--line); background: transparent; font-weight: 600; font-size: 12.5px; min-height: 44px; }
 .pub-tabs button[aria-pressed="true"] { border-bottom-color: var(--accent); }
 .pub-team { margin-bottom: 12px; }
 .pub-empty { color: var(--muted); text-align: center; padding: 28px 8px; }
@@ -128,6 +129,7 @@ table.ppos tr.me td.nm { color: var(--accent); }
 .pm-t.r { text-align: right; }
 .pm-t.me { color: var(--accent); }
 .pm-s { font-family: var(--display); font-weight: 700; font-size: 26px; background: var(--ink); color: var(--bg); border-radius: 8px; padding: 2px 10px; min-width: 76px; text-align: center; white-space: nowrap; }
+.pm-sc { color: var(--muted); font-size: 13px; margin-top: 8px; line-height: 1.35; }
 .pm-s.time { background: transparent; color: var(--accent); border: 2px solid var(--accent); }
 .pm-s.vs { background: transparent; color: var(--muted); font-size: 18px; }
 .qrwrap { display: flex; align-items: center; justify-content: center; gap: 4em; padding-top: 1.5em; }
@@ -277,6 +279,30 @@ function getPending() { try { return localStorage.getItem("efil-pending") === "1
 function setPending(v) { try { localStorage.setItem("efil-pending", v ? "1" : "0"); } catch (e) {} }
 function adminKey() { try { return localStorage.getItem("efil-admin-key") || ""; } catch (e) { return ""; } }
 function withTimeout(ms) { var c = new AbortController(); setTimeout(function () { c.abort(); }, ms); return c.signal; }
+(function () {
+  try {
+    var q = new URLSearchParams(location.search), k = q.get("k");
+    if (k) { localStorage.setItem("efil-editor-key", k.trim()); localStorage.removeItem("efil-editor-info"); history.replaceState(null, "", location.pathname + "#admin"); }
+  } catch (e) {}
+})();
+function editorKey() { try { return localStorage.getItem("efil-editor-key") || ""; } catch (e) { return ""; } }
+function isEditor() { return !adminKey() && !!editorKey(); }
+function editorInfo() { try { return JSON.parse(localStorage.getItem("efil-editor-info") || "null"); } catch (e) { return null; } }
+function editorApi() { return API.replace(/data$/, "editor"); }
+function fetchMe() {
+  return fetch(editorApi() + "?me=1", { cache: "no-store", headers: { "x-editor-key": editorKey() }, signal: withTimeout(8000) })
+    .then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
+    .then(function (o) { try { localStorage.setItem("efil-editor-info", JSON.stringify({ name: o.name, tid: o.tid, all: !!o.all })); } catch (e) {} return o; });
+}
+function pushEditor() {
+  var info = editorInfo();
+  if (!info) return fetchMe().then(pushEditor).catch(function () { sync.ok = false; return false; });
+  var t = tById(info.all ? ui.tid : info.tid);
+  var body = { tid: t.id, matches: t.matches.map(function (m) { return { id: m.id, hg: m.hg, ag: m.ag, date: m.date, time: m.time, field: m.field, hs: m.hs || [], as: m.as || [] }; }) };
+  return fetch(editorApi(), { method: "PUT", headers: { "Content-Type": "application/json", "x-editor-key": editorKey() }, body: JSON.stringify(body), signal: withTimeout(10000) })
+    .then(function (r) { if (!r.ok) throw new Error(r.status); setPending(false); sync.ok = true; return true; })
+    .catch(function () { sync.ok = false; return false; });
+}
 function isAdmin() { return (location.hash || "") === "#admin"; }
 function pull() {
   if (!API) return Promise.resolve(false);
@@ -291,6 +317,7 @@ function pull() {
     .catch(function () { sync.ok = false; return false; });
 }
 function push() {
+  if (API && isEditor()) return pushEditor();
   if (!API || !adminKey()) { setPending(true); return Promise.resolve(false); }
   return fetch(API, { method: "PUT", headers: { "Content-Type": "application/json", "x-admin-key": adminKey() }, body: JSON.stringify(state), signal: withTimeout(10000) })
     .then(function (r) { if (!r.ok) throw new Error(r.status); setPending(false); sync.ok = true; return true; })
@@ -346,6 +373,50 @@ function groupsOf(t) {
   return g.sort();
 }
 
+function parseShirts(str) {
+  var out = [];
+  String(str || "").split(/[\s,;.\-\/]+/).forEach(function (x) {
+    x = x.trim().toLowerCase(); if (!x) return;
+    if (x === "ec") { out.push("EC"); return; }
+    var n = parseInt(x, 10); if (!isNaN(n) && n >= 0 && n <= 99) out.push(n);
+  });
+  return out;
+}
+function scorersOf(t) {
+  var map = {};
+  t.matches.forEach(function (m) {
+    [["hs", m.home], ["as", m.away]].forEach(function (p) {
+      var arr = m[p[0]], ref = p[1];
+      if (!arr || !ref || ref.charAt(0) === "~") return;
+      arr.forEach(function (n) {
+        if (n === "EC") return;
+        var k = ref + "#" + n;
+        if (!map[k]) map[k] = { team: ref, name: nameOf(t, ref), n: n, goals: 0 };
+        map[k].goals++;
+      });
+    });
+  });
+  var l = Object.keys(map).map(function (k) { return map[k]; }).sort(function (a, b) { return (b.goals - a.goals) || a.name.localeCompare(b.name) || (a.n - b.n); });
+  l.forEach(function (r, i) { r.rank = (i > 0 && l[i - 1].goals === r.goals) ? l[i - 1].rank : i + 1; });
+  return l;
+}
+function scorerLine(t, m) {
+  function side(arr) {
+    if (!arr || !arr.length) return "";
+    var c = {}, o = []; arr.forEach(function (n) { if (!(n in c)) { c[n] = 0; o.push(n); } c[n]++; });
+    return o.map(function (n) { return (n === "EC" ? "en contra" : "N° " + n) + (c[n] > 1 ? " (" + c[n] + ")" : ""); }).join(", ");
+  }
+  var a = side(m.hs), b = side(m.as), parts = [];
+  if (a) parts.push(esc(nameOf(t, m.home)) + ": " + a);
+  if (b) parts.push(esc(nameOf(t, m.away)) + ": " + b);
+  return parts.join(" · ");
+}
+var PALETTE = [["azul", "Azul", "#0a74c9"], ["verde", "Verde", "#13894a"], ["naranja", "Naranja", "#d4590a"], ["violeta", "Violeta", "#7a3fc4"], ["rojo", "Rojo", "#c4262e"], ["turquesa", "Turquesa", "#0b8a96"]];
+function tcolor(t) {
+  var i = PALETTE.map(function (c) { return c[0]; }).indexOf(t && t.color);
+  if (i < 0) { var k = state.tournaments.indexOf(t); i = (k < 0 ? 0 : k) % PALETTE.length; }
+  return PALETTE[i][2];
+}
 /* ---------- vista pública ---------- */
 var QR_SVG = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 33 33" shape-rendering="crispEdges"><path fill="#10243b" d="M0 0h1v1h-1zM1 0h1v1h-1zM2 0h1v1h-1zM3 0h1v1h-1zM4 0h1v1h-1zM5 0h1v1h-1zM6 0h1v1h-1zM11 0h1v1h-1zM16 0h1v1h-1zM19 0h1v1h-1zM20 0h1v1h-1zM21 0h1v1h-1zM22 0h1v1h-1zM23 0h1v1h-1zM26 0h1v1h-1zM27 0h1v1h-1zM28 0h1v1h-1zM29 0h1v1h-1zM30 0h1v1h-1zM31 0h1v1h-1zM32 0h1v1h-1zM0 1h1v1h-1zM6 1h1v1h-1zM11 1h1v1h-1zM12 1h1v1h-1zM15 1h1v1h-1zM16 1h1v1h-1zM18 1h1v1h-1zM20 1h1v1h-1zM21 1h1v1h-1zM26 1h1v1h-1zM32 1h1v1h-1zM0 2h1v1h-1zM2 2h1v1h-1zM3 2h1v1h-1zM4 2h1v1h-1zM6 2h1v1h-1zM8 2h1v1h-1zM9 2h1v1h-1zM14 2h1v1h-1zM15 2h1v1h-1zM16 2h1v1h-1zM20 2h1v1h-1zM21 2h1v1h-1zM26 2h1v1h-1zM28 2h1v1h-1zM29 2h1v1h-1zM30 2h1v1h-1zM32 2h1v1h-1zM0 3h1v1h-1zM2 3h1v1h-1zM3 3h1v1h-1zM4 3h1v1h-1zM6 3h1v1h-1zM8 3h1v1h-1zM9 3h1v1h-1zM11 3h1v1h-1zM12 3h1v1h-1zM15 3h1v1h-1zM18 3h1v1h-1zM19 3h1v1h-1zM22 3h1v1h-1zM23 3h1v1h-1zM26 3h1v1h-1zM28 3h1v1h-1zM29 3h1v1h-1zM30 3h1v1h-1zM32 3h1v1h-1zM0 4h1v1h-1zM2 4h1v1h-1zM3 4h1v1h-1zM4 4h1v1h-1zM6 4h1v1h-1zM8 4h1v1h-1zM9 4h1v1h-1zM11 4h1v1h-1zM12 4h1v1h-1zM13 4h1v1h-1zM14 4h1v1h-1zM15 4h1v1h-1zM16 4h1v1h-1zM20 4h1v1h-1zM21 4h1v1h-1zM22 4h1v1h-1zM23 4h1v1h-1zM26 4h1v1h-1zM28 4h1v1h-1zM29 4h1v1h-1zM30 4h1v1h-1zM32 4h1v1h-1zM0 5h1v1h-1zM6 5h1v1h-1zM8 5h1v1h-1zM10 5h1v1h-1zM11 5h1v1h-1zM12 5h1v1h-1zM14 5h1v1h-1zM19 5h1v1h-1zM21 5h1v1h-1zM22 5h1v1h-1zM26 5h1v1h-1zM32 5h1v1h-1zM0 6h1v1h-1zM1 6h1v1h-1zM2 6h1v1h-1zM3 6h1v1h-1zM4 6h1v1h-1zM5 6h1v1h-1zM6 6h1v1h-1zM8 6h1v1h-1zM10 6h1v1h-1zM12 6h1v1h-1zM14 6h1v1h-1zM16 6h1v1h-1zM18 6h1v1h-1zM20 6h1v1h-1zM22 6h1v1h-1zM24 6h1v1h-1zM26 6h1v1h-1zM27 6h1v1h-1zM28 6h1v1h-1zM29 6h1v1h-1zM30 6h1v1h-1zM31 6h1v1h-1zM32 6h1v1h-1zM8 7h1v1h-1zM9 7h1v1h-1zM11 7h1v1h-1zM12 7h1v1h-1zM16 7h1v1h-1zM18 7h1v1h-1zM19 7h1v1h-1zM20 7h1v1h-1zM21 7h1v1h-1zM23 7h1v1h-1zM24 7h1v1h-1zM0 8h1v1h-1zM2 8h1v1h-1zM3 8h1v1h-1zM4 8h1v1h-1zM5 8h1v1h-1zM6 8h1v1h-1zM9 8h1v1h-1zM10 8h1v1h-1zM12 8h1v1h-1zM13 8h1v1h-1zM17 8h1v1h-1zM19 8h1v1h-1zM22 8h1v1h-1zM24 8h1v1h-1zM26 8h1v1h-1zM27 8h1v1h-1zM28 8h1v1h-1zM29 8h1v1h-1zM30 8h1v1h-1zM0 9h1v1h-1zM1 9h1v1h-1zM2 9h1v1h-1zM3 9h1v1h-1zM9 9h1v1h-1zM10 9h1v1h-1zM11 9h1v1h-1zM12 9h1v1h-1zM13 9h1v1h-1zM16 9h1v1h-1zM17 9h1v1h-1zM19 9h1v1h-1zM21 9h1v1h-1zM23 9h1v1h-1zM24 9h1v1h-1zM26 9h1v1h-1zM27 9h1v1h-1zM29 9h1v1h-1zM30 9h1v1h-1zM31 9h1v1h-1zM32 9h1v1h-1zM0 10h1v1h-1zM1 10h1v1h-1zM2 10h1v1h-1zM6 10h1v1h-1zM7 10h1v1h-1zM8 10h1v1h-1zM9 10h1v1h-1zM10 10h1v1h-1zM11 10h1v1h-1zM13 10h1v1h-1zM14 10h1v1h-1zM15 10h1v1h-1zM16 10h1v1h-1zM17 10h1v1h-1zM20 10h1v1h-1zM21 10h1v1h-1zM22 10h1v1h-1zM24 10h1v1h-1zM25 10h1v1h-1zM26 10h1v1h-1zM28 10h1v1h-1zM30 10h1v1h-1zM31 10h1v1h-1zM0 11h1v1h-1zM2 11h1v1h-1zM4 11h1v1h-1zM5 11h1v1h-1zM13 11h1v1h-1zM17 11h1v1h-1zM18 11h1v1h-1zM19 11h1v1h-1zM21 11h1v1h-1zM22 11h1v1h-1zM26 11h1v1h-1zM28 11h1v1h-1zM29 11h1v1h-1zM30 11h1v1h-1zM0 12h1v1h-1zM2 12h1v1h-1zM4 12h1v1h-1zM5 12h1v1h-1zM6 12h1v1h-1zM7 12h1v1h-1zM11 12h1v1h-1zM12 12h1v1h-1zM14 12h1v1h-1zM15 12h1v1h-1zM16 12h1v1h-1zM22 12h1v1h-1zM23 12h1v1h-1zM24 12h1v1h-1zM25 12h1v1h-1zM27 12h1v1h-1zM28 12h1v1h-1zM29 12h1v1h-1zM0 13h1v1h-1zM1 13h1v1h-1zM2 13h1v1h-1zM4 13h1v1h-1zM5 13h1v1h-1zM7 13h1v1h-1zM9 13h1v1h-1zM12 13h1v1h-1zM13 13h1v1h-1zM15 13h1v1h-1zM18 13h1v1h-1zM23 13h1v1h-1zM24 13h1v1h-1zM26 13h1v1h-1zM27 13h1v1h-1zM30 13h1v1h-1zM31 13h1v1h-1zM32 13h1v1h-1zM3 14h1v1h-1zM4 14h1v1h-1zM5 14h1v1h-1zM6 14h1v1h-1zM7 14h1v1h-1zM9 14h1v1h-1zM10 14h1v1h-1zM12 14h1v1h-1zM14 14h1v1h-1zM15 14h1v1h-1zM16 14h1v1h-1zM17 14h1v1h-1zM20 14h1v1h-1zM22 14h1v1h-1zM24 14h1v1h-1zM25 14h1v1h-1zM26 14h1v1h-1zM27 14h1v1h-1zM30 14h1v1h-1zM31 14h1v1h-1zM1 15h1v1h-1zM2 15h1v1h-1zM3 15h1v1h-1zM4 15h1v1h-1zM7 15h1v1h-1zM10 15h1v1h-1zM11 15h1v1h-1zM14 15h1v1h-1zM15 15h1v1h-1zM18 15h1v1h-1zM19 15h1v1h-1zM20 15h1v1h-1zM21 15h1v1h-1zM22 15h1v1h-1zM25 15h1v1h-1zM26 15h1v1h-1zM27 15h1v1h-1zM30 15h1v1h-1zM0 16h1v1h-1zM2 16h1v1h-1zM5 16h1v1h-1zM6 16h1v1h-1zM8 16h1v1h-1zM9 16h1v1h-1zM15 16h1v1h-1zM17 16h1v1h-1zM18 16h1v1h-1zM19 16h1v1h-1zM20 16h1v1h-1zM22 16h1v1h-1zM23 16h1v1h-1zM24 16h1v1h-1zM25 16h1v1h-1zM27 16h1v1h-1zM28 16h1v1h-1zM32 16h1v1h-1zM0 17h1v1h-1zM1 17h1v1h-1zM2 17h1v1h-1zM3 17h1v1h-1zM4 17h1v1h-1zM8 17h1v1h-1zM13 17h1v1h-1zM14 17h1v1h-1zM16 17h1v1h-1zM18 17h1v1h-1zM19 17h1v1h-1zM20 17h1v1h-1zM21 17h1v1h-1zM22 17h1v1h-1zM23 17h1v1h-1zM26 17h1v1h-1zM27 17h1v1h-1zM29 17h1v1h-1zM30 17h1v1h-1zM31 17h1v1h-1zM32 17h1v1h-1zM0 18h1v1h-1zM2 18h1v1h-1zM4 18h1v1h-1zM5 18h1v1h-1zM6 18h1v1h-1zM7 18h1v1h-1zM10 18h1v1h-1zM11 18h1v1h-1zM12 18h1v1h-1zM13 18h1v1h-1zM14 18h1v1h-1zM15 18h1v1h-1zM18 18h1v1h-1zM20 18h1v1h-1zM26 18h1v1h-1zM27 18h1v1h-1zM28 18h1v1h-1zM30 18h1v1h-1zM31 18h1v1h-1zM0 19h1v1h-1zM2 19h1v1h-1zM5 19h1v1h-1zM9 19h1v1h-1zM11 19h1v1h-1zM13 19h1v1h-1zM14 19h1v1h-1zM19 19h1v1h-1zM20 19h1v1h-1zM21 19h1v1h-1zM24 19h1v1h-1zM27 19h1v1h-1zM28 19h1v1h-1zM29 19h1v1h-1zM30 19h1v1h-1zM31 19h1v1h-1zM0 20h1v1h-1zM2 20h1v1h-1zM3 20h1v1h-1zM4 20h1v1h-1zM5 20h1v1h-1zM6 20h1v1h-1zM8 20h1v1h-1zM11 20h1v1h-1zM13 20h1v1h-1zM15 20h1v1h-1zM18 20h1v1h-1zM19 20h1v1h-1zM22 20h1v1h-1zM23 20h1v1h-1zM24 20h1v1h-1zM25 20h1v1h-1zM28 20h1v1h-1zM29 20h1v1h-1zM0 21h1v1h-1zM2 21h1v1h-1zM3 21h1v1h-1zM4 21h1v1h-1zM7 21h1v1h-1zM11 21h1v1h-1zM12 21h1v1h-1zM14 21h1v1h-1zM15 21h1v1h-1zM16 21h1v1h-1zM17 21h1v1h-1zM19 21h1v1h-1zM20 21h1v1h-1zM21 21h1v1h-1zM23 21h1v1h-1zM25 21h1v1h-1zM26 21h1v1h-1zM29 21h1v1h-1zM32 21h1v1h-1zM0 22h1v1h-1zM2 22h1v1h-1zM3 22h1v1h-1zM6 22h1v1h-1zM7 22h1v1h-1zM9 22h1v1h-1zM10 22h1v1h-1zM13 22h1v1h-1zM14 22h1v1h-1zM17 22h1v1h-1zM20 22h1v1h-1zM25 22h1v1h-1zM27 22h1v1h-1zM29 22h1v1h-1zM31 22h1v1h-1zM0 23h1v1h-1zM2 23h1v1h-1zM3 23h1v1h-1zM4 23h1v1h-1zM8 23h1v1h-1zM10 23h1v1h-1zM11 23h1v1h-1zM13 23h1v1h-1zM14 23h1v1h-1zM16 23h1v1h-1zM18 23h1v1h-1zM19 23h1v1h-1zM21 23h1v1h-1zM25 23h1v1h-1zM27 23h1v1h-1zM29 23h1v1h-1zM30 23h1v1h-1zM31 23h1v1h-1zM32 23h1v1h-1zM0 24h1v1h-1zM4 24h1v1h-1zM6 24h1v1h-1zM7 24h1v1h-1zM10 24h1v1h-1zM11 24h1v1h-1zM16 24h1v1h-1zM17 24h1v1h-1zM22 24h1v1h-1zM23 24h1v1h-1zM24 24h1v1h-1zM25 24h1v1h-1zM26 24h1v1h-1zM27 24h1v1h-1zM28 24h1v1h-1zM8 25h1v1h-1zM9 25h1v1h-1zM10 25h1v1h-1zM12 25h1v1h-1zM13 25h1v1h-1zM16 25h1v1h-1zM17 25h1v1h-1zM19 25h1v1h-1zM20 25h1v1h-1zM24 25h1v1h-1zM28 25h1v1h-1zM30 25h1v1h-1zM32 25h1v1h-1zM0 26h1v1h-1zM1 26h1v1h-1zM2 26h1v1h-1zM3 26h1v1h-1zM4 26h1v1h-1zM5 26h1v1h-1zM6 26h1v1h-1zM10 26h1v1h-1zM12 26h1v1h-1zM15 26h1v1h-1zM16 26h1v1h-1zM17 26h1v1h-1zM20 26h1v1h-1zM21 26h1v1h-1zM22 26h1v1h-1zM23 26h1v1h-1zM24 26h1v1h-1zM26 26h1v1h-1zM28 26h1v1h-1zM30 26h1v1h-1zM31 26h1v1h-1zM0 27h1v1h-1zM6 27h1v1h-1zM8 27h1v1h-1zM9 27h1v1h-1zM11 27h1v1h-1zM12 27h1v1h-1zM13 27h1v1h-1zM15 27h1v1h-1zM16 27h1v1h-1zM17 27h1v1h-1zM18 27h1v1h-1zM20 27h1v1h-1zM21 27h1v1h-1zM23 27h1v1h-1zM24 27h1v1h-1zM28 27h1v1h-1zM29 27h1v1h-1zM30 27h1v1h-1zM32 27h1v1h-1zM0 28h1v1h-1zM2 28h1v1h-1zM3 28h1v1h-1zM4 28h1v1h-1zM6 28h1v1h-1zM8 28h1v1h-1zM10 28h1v1h-1zM13 28h1v1h-1zM14 28h1v1h-1zM15 28h1v1h-1zM16 28h1v1h-1zM22 28h1v1h-1zM24 28h1v1h-1zM25 28h1v1h-1zM26 28h1v1h-1zM27 28h1v1h-1zM28 28h1v1h-1zM29 28h1v1h-1zM31 28h1v1h-1zM32 28h1v1h-1zM0 29h1v1h-1zM2 29h1v1h-1zM3 29h1v1h-1zM4 29h1v1h-1zM6 29h1v1h-1zM8 29h1v1h-1zM9 29h1v1h-1zM11 29h1v1h-1zM12 29h1v1h-1zM13 29h1v1h-1zM14 29h1v1h-1zM15 29h1v1h-1zM18 29h1v1h-1zM19 29h1v1h-1zM20 29h1v1h-1zM25 29h1v1h-1zM28 29h1v1h-1zM30 29h1v1h-1zM31 29h1v1h-1zM32 29h1v1h-1zM0 30h1v1h-1zM2 30h1v1h-1zM3 30h1v1h-1zM4 30h1v1h-1zM6 30h1v1h-1zM8 30h1v1h-1zM10 30h1v1h-1zM12 30h1v1h-1zM13 30h1v1h-1zM15 30h1v1h-1zM16 30h1v1h-1zM17 30h1v1h-1zM20 30h1v1h-1zM22 30h1v1h-1zM23 30h1v1h-1zM24 30h1v1h-1zM26 30h1v1h-1zM27 30h1v1h-1zM29 30h1v1h-1zM30 30h1v1h-1zM0 31h1v1h-1zM6 31h1v1h-1zM9 31h1v1h-1zM12 31h1v1h-1zM13 31h1v1h-1zM15 31h1v1h-1zM18 31h1v1h-1zM21 31h1v1h-1zM25 31h1v1h-1zM28 31h1v1h-1zM29 31h1v1h-1zM30 31h1v1h-1zM0 32h1v1h-1zM1 32h1v1h-1zM2 32h1v1h-1zM3 32h1v1h-1zM4 32h1v1h-1zM5 32h1v1h-1zM6 32h1v1h-1zM8 32h1v1h-1zM9 32h1v1h-1zM10 32h1v1h-1zM11 32h1v1h-1zM14 32h1v1h-1zM15 32h1v1h-1zM17 32h1v1h-1zM19 32h1v1h-1zM22 32h1v1h-1zM23 32h1v1h-1zM24 32h1v1h-1zM27 32h1v1h-1zM29 32h1v1h-1zM31 32h1v1h-1z"/></svg>';
 var pub = { tid: null, tab: "pos", team: "", timer: null, loaded: false };
@@ -363,7 +434,7 @@ function pubMatch(t, m) {
   if (!done && m.time) meta.push(m.time + " hs");
   if (m.field) meta.push(m.field);
   var mid = done ? '<span class="pm-s">' + esc(m.hg) + ' - ' + esc(m.ag) + '</span>' : (m.time ? '<span class="pm-s time">' + esc(m.time) + '</span>' : '<span class="pm-s vs">vs</span>');
-  return '<div class="pm"><div class="pm-meta">' + esc(meta.join(" · ")) + '</div><div class="pm-row"><span class="pm-t r' + (pub.team && m.home === pub.team ? " me" : "") + '">' + esc(nameOf(t, m.home)) + '</span>' + mid + '<span class="pm-t' + (pub.team && m.away === pub.team ? " me" : "") + '">' + esc(nameOf(t, m.away)) + '</span></div></div>';
+  return '<div class="pm"><div class="pm-meta">' + esc(meta.join(" · ")) + '</div><div class="pm-row"><span class="pm-t r' + (pub.team && m.home === pub.team ? " me" : "") + '">' + esc(nameOf(t, m.home)) + '</span>' + mid + '<span class="pm-t' + (pub.team && m.away === pub.team ? " me" : "") + '">' + esc(nameOf(t, m.away)) + '</span></div>' + (done && scorerLine(t, m) ? '<div class="pm-sc">⚽ ' + scorerLine(t, m) + '</div>' : "") + '</div>';
 }
 function pubList(t, list, empty, byDate) {
   if (pub.team) list = list.filter(function (m) { return m.home === pub.team || m.away === pub.team; });
@@ -392,6 +463,14 @@ function pubBody(t) {
   }
   if (pub.tab === "res") return pubList(t, t.matches.filter(played).sort(function (a, b) { return cmpWhen(b, a); }), "Todavía no hay resultados.", true);
   if (pub.tab === "prox") return pubList(t, t.matches.filter(function (m) { return !played(m) && scheduled(m); }).sort(cmpWhen), "No hay partidos programados.", true);
+  if (pub.tab === "gol") {
+    var sl = scorersOf(t);
+    if (pub.team) sl = sl.filter(function (r) { return r.team === pub.team; });
+    if (!sl.length) return '<div class="pub-empty">Todavía no hay goleadores cargados.</div>';
+    return '<div class="pcard"><h2>Goleadores</h2><table class="ppos"><thead><tr><th></th><th class="nm">Equipo</th><th class="c">Camiseta</th><th class="c">Goles</th></tr></thead><tbody>' + sl.map(function (r) {
+      return '<tr><td class="n">' + r.rank + '</td><td class="nm">' + esc(r.name) + '</td><td class="c">N° ' + r.n + '</td><td class="c pts">' + r.goals + '</td></tr>';
+    }).join("") + '</tbody></table></div><p class="pub-foot">Se cuentan por número de camiseta dentro de cada equipo.</p>';
+  }
   var out = "";
   PHASES.forEach(function (p) {
     if (p === "Zona") return;
@@ -407,15 +486,16 @@ function renderPublic() {
   if (API && !hasCache() && !pub.loaded) { app.innerHTML = '<div class="pub"><div class="pub-empty">Cargando torneos…</div></div>'; return; }
   if (API && !hasCache() && pub.loaded === "fail") { app.innerHTML = '<div class="pub"><div class="pub-empty">No se pudo conectar. Revisá tu internet y tocá actualizar.<br><br><button class="btn" data-pub="refresh">Actualizar</button></div></div>'; return; }
   var ts = state.tournaments.filter(function (t) { return t.teams.length || t.matches.length; });
-  var top = '<div class="pub"><div class="pub-top"><img alt="" src="' + SHIELD + '"><div><h1>Torneos EFIL</h1><small>' + esc(updText()) + '</small></div><button data-pub="refresh" aria-label="Actualizar">↻</button></div>';
+  var top = '<div class="pub" id="pubroot"><div class="pub-top"><img alt="" src="' + SHIELD + '"><div><h1>Torneos EFIL</h1><small>' + esc(updText()) + '</small></div><button data-pub="refresh" aria-label="Actualizar">↻</button></div>';
   if (!ts.length) { app.innerHTML = top + '<div class="pub-empty">Todavía no hay torneos cargados.</div></div>'; return; }
   var t = ts.filter(function (x) { return x.id === pub.tid; })[0] || ts[0];
   pub.tid = t.id;
   if (pub.team && !t.teams.some(function (x) { return x.id === pub.team; })) pub.team = "";
+  top = top.replace('id="pubroot"', 'style="--accent:' + tcolor(t) + '"');
   var h = top + activeNotices().map(function (n) { return '<div class="pub-notice">' + esc(n.text) + '</div>'; }).join("");
-  if (ts.length > 1) h += '<div class="pub-seg">' + ts.map(function (x) { return '<button data-pub="t" data-id="' + x.id + '" aria-pressed="' + (x.id === t.id) + '">' + esc(x.name) + (x.cat ? '<small>' + esc(x.cat) + '</small>' : "") + '</button>'; }).join("") + '</div>';
+  if (ts.length > 1) h += '<div class="pub-seg">' + ts.map(function (x) { return '<button data-pub="t" data-id="' + x.id + '" style="--c:' + tcolor(x) + '" aria-pressed="' + (x.id === t.id) + '">' + esc(x.name) + (x.cat ? '<small>' + esc(x.cat) + '</small>' : "") + '</button>'; }).join("") + '</div>';
   else if (t.cat) h += '<p class="pub-foot" style="margin:0 0 10px;text-align:left"><b>' + esc(t.name) + '</b> · ' + esc(t.cat) + '</p>';
-  h += '<div class="pub-tabs">' + [["pos", "Posiciones"], ["res", "Resultados"], ["prox", "Próximos"], ["cru", "Cruces"]].map(function (x) { return '<button data-pub="tab" data-id="' + x[0] + '" aria-pressed="' + (pub.tab === x[0]) + '">' + x[1] + '</button>'; }).join("") + '</div>';
+  h += '<div class="pub-tabs">' + [["pos", "Posiciones"], ["res", "Resultados"], ["prox", "Próximos"], ["cru", "Cruces"], ["gol", "Goleadores"]].map(function (x) { return '<button data-pub="tab" data-id="' + x[0] + '" aria-pressed="' + (pub.tab === x[0]) + '">' + x[1] + '</button>'; }).join("") + '</div>';
   if (t.teams.length) h += '<div class="pub-team"><select data-pubteam="1" aria-label="Elegí tu equipo"><option value="">Todos los equipos</option>' + t.teams.slice().sort(function (a, b) { return a.name.localeCompare(b.name); }).map(function (x) { return '<option value="' + x.id + '"' + (x.id === pub.team ? " selected" : "") + '>' + esc(x.name) + '</option>'; }).join("") + '</select></div>';
   h += pubBody(t) + '<p class="pub-foot">Los resultados los carga el club. Se actualizan solos cada 2 minutos.</p></div>';
   app.innerHTML = h;
@@ -527,6 +607,7 @@ function buildScreens() {
     pr.forEach(function (it, i) { s.push({ t: t, kind: "res", items: it, label: "Resultados" + (pr.length > 1 ? " " + (i + 1) + "/" + pr.length : "") }); });
     var pn = paged(t.matches.filter(function (m) { return !played(m) && scheduled(m); }).sort(cmpWhen), 5, 3);
     pn.forEach(function (it, i) { s.push({ t: t, kind: "prox", items: it, label: "Próximos partidos" + (pn.length > 1 ? " " + (i + 1) + "/" + pn.length : "") }); });
+    if (scorersOf(t).length) s.push({ t: t, kind: "gol", label: "Goleadores" });
     KO_GROUPS.forEach(function (g) {
       if (t.matches.some(function (m) { return g.phases.indexOf(m.phase) >= 0; })) s.push({ t: t, kind: "cru", label: g.label, phases: g.phases, cup: g.cup });
     });
@@ -569,6 +650,12 @@ function drawTV(screens, idx, fixed) {
     body = '<div class="grp"><table class="pos"><thead><tr><th></th><th></th><th>PJ</th><th>DG</th><th>GF</th><th>Pts</th></tr></thead><tbody>' + br.map(function (r, i) {
       return '<tr class="' + (i === 0 ? "q" : "") + '"><td class="n">' + (i + 1) + '</td><td class="name">' + esc(r.name) + '<span class="zn">Zona ' + esc(r.zone) + '</span></td><td>' + r.pj + '</td><td>' + (r.gf - r.gc > 0 ? "+" : "") + (r.gf - r.gc) + '</td><td>' + r.gf + '</td><td class="pts">' + r.pts + '</td></tr>';
     }).join("") + '</tbody></table></div><div class="sub">Clasifica el mejor ' + ordWord(t) + ' de todas las zonas. Desempate: puntos, diferencia de gol y goles a favor.</div>';
+  } else if (sc.kind === "gol") {
+    var gl = scorersOf(t).slice(0, 10);
+    body = '<div class="grp"><table class="pos"><thead><tr><th></th><th></th><th>Camiseta</th><th>Goles</th></tr></thead><tbody>' + gl.map(function (r) {
+      return '<tr class="' + (r.rank === 1 ? "q" : "") + '"><td class="n">' + r.rank + '</td><td class="name">' + esc(r.name) + '</td><td>N° ' + r.n + '</td><td class="pts">' + r.goals + '</td></tr>';
+    }).join("") + '</tbody></table></div>';
+    cls = "compact";
   } else if (sc.kind === "res") {
     body = '<div class="list">' + sc.items.map(function (m) { return mrow(t, m, "res"); }).join("") + '</div>';
   } else if (sc.kind === "prox") {
@@ -589,7 +676,7 @@ function drawTV(screens, idx, fixed) {
   var nts = activeNotices(); if (nts.length) tickerIdx = tickerIdx % nts.length;
   var ticker = nts.length ? '<div class="ticker"><span class="tk-tag">Aviso</span><span id="tk-text">' + esc(nts[tickerIdx].text) + '</span></div>' : "";
   app.innerHTML =
-    '<div class="tv' + (nts.length ? " with-ticker" : "") + '"><div class="tv-head"><img class="tv-shield" alt="" src="' + shieldFor(t) + '"><div class="tv-titles"><div class="tv-title">' + esc(t.name) + '</div>' + (t.cat ? '<div class="tv-sub">' + esc(t.cat) + '</div>' : "") + '</div><div class="tv-screen ' + (sc.cup || "") + '">' + (sc.cup ? trophy(sc.cup) : "") + esc(sc.label) + '</div></div>' +
+    '<div class="tv' + (nts.length ? " with-ticker" : "") + '" style="--accent:' + tcolor(t) + '"><div class="tv-head"><img class="tv-shield" alt="" src="' + shieldFor(t) + '"><div class="tv-titles"><div class="tv-title">' + esc(t.name) + '</div>' + (t.cat ? '<div class="tv-sub">' + esc(t.cat) + '</div>' : "") + '</div><div class="tv-screen ' + (sc.cup || "") + '">' + (sc.cup ? trophy(sc.cup) : "") + esc(sc.label) + '</div></div>' +
     '<div class="tv-body ' + cls + '">' + body + '</div>' + ticker +
     '<div class="tv-foot"><span>' + esc(updTxt) + (sync.ok === false ? ". Sin conexión, datos guardados" : "") + (API ? ". Apretá OK para sincronizar" : "") + (fixed ? ". Pantalla fija" : "") + '</span><div class="dots">' + dots + '</div>' + (sc.kind === "qr" ? "" : '<div class="foot-qr"><span>Seguí el torneo<br>en tu celular</span>' + QR_SVG + '</div>') + '</div>' +
     (fixed ? "" : '<div class="bar" style="--dur:' + dur + 's"></div>') + '</div>';
@@ -602,6 +689,21 @@ function toast(msg) {
 }
 function arm(key) { if (ui.armed === key) { ui.armed = null; return true; } ui.armed = key; renderAdmin(); return false; }
 function renderAdmin() {
+  if (isEditor()) {
+    var info = editorInfo();
+    if (!info) {
+      document.getElementById("app").innerHTML = '<div class="admin"><div class="empty">Verificando tu enlace…</div></div>';
+      fetchMe().then(function () { renderAdmin(); }).catch(function () { document.getElementById("app").innerHTML = '<div class="admin"><div class="empty">Este enlace no es válido o no hay conexión. Pedile uno nuevo a quien administra el torneo.</div></div>'; });
+      return;
+    }
+    ui.tab = "partidos";
+    if (!info.all) ui.tid = info.tid;
+    else if (!ui.tid || !state.tournaments.some(function (x) { return x.id === ui.tid; })) ui.tid = state.tournaments[0] && state.tournaments[0].id;
+    var te = tById(ui.tid);
+    var seg = info.all ? '<div class="seg">' + state.tournaments.map(function (x) { return '<button data-act="pick" data-id="' + x.id + '" aria-pressed="' + (x.id === ui.tid) + '">' + esc(x.name) + '</button>'; }).join("") + '</div>' : "";
+    document.getElementById("app").innerHTML = '<div class="admin"><div class="top"><a href="#tv">Ver TV</a><h1>' + (info.all ? "Cargar resultados" : esc(te.name)) + '</h1><span class="note">' + esc(info.name || "") + '</span></div>' + seg + adminMatches(te) + '</div>';
+    return;
+  }
   if (!ui.tid || !state.tournaments.some(function (t) { return t.id === ui.tid; })) ui.tid = state.tournaments[0] && state.tournaments[0].id;
   var t = tById(ui.tid);
   var h = '<div class="admin"><div class="top"><a href="#">Inicio</a><h1>Cargar resultados</h1><a href="#tv">Ver TV</a></div>';
@@ -636,7 +738,8 @@ function adminMatches(t) {
   var e = ui.editing ? t.matches.filter(function (m) { return m.id === ui.editing; })[0] : null;
   var v = e || { phase: "Zona", group: "", home: "", away: "", date: "2026-12-05", time: "09:00", field: "" };
   var names = t.teams.map(function (x) { return '<option value="' + esc(x.name) + '">'; }).join("");
-  var h = '<div class="card"><h2>' + (e ? "Editar partido" : "Nuevo partido") + '</h2>' +
+  var ed = isEditor();
+  var h = ed ? "" : '<div class="card"><h2>' + (e ? "Editar partido" : "Nuevo partido") + '</h2>' +
     '<div class="row two"><label class="f">Fase<select id="f-phase">' + opts(PHASES, v.phase) + '</select></label>' +
     '<label class="f">Zona<input id="f-group" value="' + esc(v.group) + '" placeholder="A, B..."></label></div>' +
     '<div class="row two"><label class="f">Local' + teamPick('f-home', t, e ? (v.home && v.home.charAt(0) === '~' ? v.home.slice(1) : nameOf(t, v.home)) : '') + '</label>' +
@@ -646,11 +749,11 @@ function adminMatches(t) {
     '<div class="row"><label class="f">Cancha<input id="f-field" value="' + esc(v.field) + '" placeholder="Cancha 1"></label></div>' +
     '<div class="actions"><button class="btn go" data-act="saveMatch">' + (e ? "Guardar cambios" : "Agregar partido") + '</button>' +
     (e ? '<button class="btn sec" data-act="cancelEdit">Cancelar</button>' : "") + '</div></div>';
-  h += '<div class="card"><h2>Armar llaves</h2><p class="note">Crea los cruces vacíos para ir completándolos. Los nombres como “Ganador Cuartos 1” se reemplazan por el equipo real con Editar.</p>' +
+  if (!ed) h += '<div class="card"><h2>Armar llaves</h2><p class="note">Crea los cruces vacíos para ir completándolos. Los nombres como “Ganador Cuartos 1” se reemplazan por el equipo real con Editar.</p>' +
     '<div class="row"><label class="f">Formato<select id="k-fmt"><option value="fem">2 zonas: semifinales cruzadas y final</option><option value="copas">16 equipos: octavos, cuartos, Copa de Oro y Copa de Plata</option></select></label></div>' +
     '<button class="btn go" data-act="mkBracket">Crear cruces</button></div>';
   var ms = t.matches.slice().sort(cmpWhen);
-  if (!ms.length) return h + '<div class="empty">Todavía no hay partidos. Agregá el primero arriba.</div>';
+  if (!ms.length) return h + '<div class="empty">Todavía no hay partidos' + (ed ? "." : ". Agregá el primero arriba.") + '</div>';
   h += ms.map(function (m) {
     var done = played(m);
     return '<div class="card match"><div class="meta"><span class="badge ' + (done ? "done" : "") + '">' + (done ? "Jugado" : "Pendiente") + '</span>' +
@@ -660,10 +763,11 @@ function adminMatches(t) {
       '<div style="text-align:center">-</div>' +
       '<input inputmode="numeric" type="number" min="0" id="ag-' + m.id + '" value="' + (done ? esc(m.ag) : "") + '" aria-label="Goles visitante">' +
       '<div class="t">' + esc(nameOf(t, m.away)) + '</div></div>' +
+      '<div class="row two"><label class="f">Camisetas que hicieron los goles (local)<input id="hs-' + m.id + '" inputmode="numeric" placeholder="9, 9, 7" value="' + esc((m.hs || []).join(", ")) + '"></label><label class="f">Camisetas que hicieron los goles (visitante)<input id="as-' + m.id + '" inputmode="numeric" placeholder="10, 4" value="' + esc((m.as || []).join(", ")) + '"></label></div>' +
       '<div class="row three"><label class="f">Día<input type="date" id="dt-' + m.id + '" value="' + esc(m.date) + '"></label><label class="f">Hora<input class="t24" type="text" inputmode="numeric" maxlength="5" placeholder="HH:MM" id="tm-' + m.id + '" value="' + esc(m.time) + '"></label><label class="f">Cancha<input id="fd-' + m.id + '" value="' + esc(m.field) + '"></label></div>' +
       '<div class="actions"><button class="btn small go" data-act="score" data-id="' + m.id + '">Guardar</button>' +
-      '<button class="btn small sec" data-act="edit" data-id="' + m.id + '">Editar</button>' +
-      '<button class="btn small ' + (ui.armed === "dm" + m.id ? "warn" : "sec") + '" data-act="delMatch" data-id="' + m.id + '">' + (ui.armed === "dm" + m.id ? "Tocá de nuevo para borrar" : "Borrar") + '</button></div></div>';
+      (ed ? "" : '<button class="btn small sec" data-act="edit" data-id="' + m.id + '">Editar</button>' +
+      '<button class="btn small ' + (ui.armed === "dm" + m.id ? "warn" : "sec") + '" data-act="delMatch" data-id="' + m.id + '">' + (ui.armed === "dm" + m.id ? "Tocá de nuevo para borrar" : "Borrar") + '</button>') + '</div></div>';
   }).join("");
   return h;
 }
@@ -714,11 +818,14 @@ function serverCard() {
 function adminData(t) {
   return newTCard() + (API ? serverCard() : '') + '<div class="card"><h2>Torneo</h2><div class="row"><label class="f">Nombre del torneo<input id="d-name" value="' + esc(t.name) + '"></label></div>' +
     '<div class="row"><label class="f">Categoría (se ve debajo del título)<input id="d-cat" value="' + esc(t.cat || "") + '" placeholder="Cat. 2014"></label></div>' +
+    '<div class="row"><label class="f">Color del torneo<select id="d-color">' + PALETTE.map(function (c) { return '<option value="' + c[0] + '"' + (tcolor(t) === c[2] ? " selected" : "") + '>' + c[1] + '</option>'; }).join("") + '</select></label></div>' +
     '<div class="row two"><label class="f">Clasifican por zona<input id="d-q" type="number" min="0" value="' + esc(t.qualify || 0) + '"></label>' +
     '<label class="f">Clasifica el mejor del puesto siguiente<select id="d-b4"><option value="0"' + (t.best4 ? "" : " selected") + '>No</option><option value="1"' + (t.best4 ? " selected" : "") + '>Sí</option></select></label></div>' +
     '<div class="actions"><button class="btn" data-act="rename">Guardar torneo</button><button class="btn ' + (ui.armed === "delT" ? "warn" : "sec") + '" data-act="delT">' + (ui.armed === "delT" ? "Tocá de nuevo para eliminar" : "Eliminar torneo") + '</button></div></div>' +
     '<div class="card"><h2>Pantalla de TV</h2><div class="row"><label class="f">Segundos por pantalla<input id="d-rot" type="number" min="5" value="' + esc(state.rotation || 12) + '"></label></div>' +
     '<button class="btn" data-act="rot">Guardar</button></div>' +
+    '<div class="card"><h2>Cargar torneos desde un archivo</h2><p class="note">Elegí el archivo .json que te pasaron. Se agregan o actualizan solo los torneos que trae el archivo; los demás torneos, los avisos y la pantalla fija no se tocan.</p>' +
+    '<label class="btn" style="display:block;text-align:center;cursor:pointer">Elegir archivo<input id="d-file" type="file" accept=".json,application/json,text/plain" style="display:none"></label></div>' +
     '<div class="card"><h2>Respaldo de datos</h2><p class="note">Copiá este texto para guardar todo el torneo, o pegá uno guardado y tocá Cargar datos.</p>' +
     '<textarea id="d-json">' + esc(JSON.stringify(state)) + '</textarea><div class="actions" style="margin-top:8px">' +
     '<button class="btn sec" data-act="copy">Copiar</button><button class="btn" data-act="import">Cargar datos</button></div></div>' +
@@ -732,6 +839,7 @@ document.addEventListener("click", function (ev) {
   var b = ev.target.closest("[data-act]"); if (!b) return;
   var act = b.getAttribute("data-act"), id = b.getAttribute("data-id");
   var t = tById(ui.tid);
+  if (isEditor() && act !== "score" && !(act === "pick" && editorInfo() && editorInfo().all)) return;
   if (act === "pick") { ui.tid = id; ui.editing = null; ui.armed = null; return renderAdmin(); }
   if (act === "tab") { ui.tab = id; ui.armed = null; return renderAdmin(); }
   if (act === "saveMatch") {
@@ -749,8 +857,13 @@ document.addEventListener("click", function (ev) {
     var hg = val("hg-" + id), ag = val("ag-" + id);
     if ((hg === "") !== (ag === "")) return toast("Completá los dos goles");
     m2.date = val("dt-" + id); m2.time = val("tm-" + id); m2.field = val("fd-" + id).trim();
-    if (hg === "") { m2.hg = null; m2.ag = null; }
-    else { m2.hg = Math.max(0, parseInt(hg, 10)); m2.ag = Math.max(0, parseInt(ag, 10)); }
+    var hs = parseShirts(val("hs-" + id)), as2 = parseShirts(val("as-" + id));
+    if (hg === "") { m2.hg = null; m2.ag = null; m2.hs = []; m2.as = []; }
+    else {
+      var gH = Math.max(0, parseInt(hg, 10)), gA = Math.max(0, parseInt(ag, 10));
+      if (hs.length > gH || as2.length > gA) return toast("Hay más camisetas que goles");
+      m2.hg = gH; m2.ag = gA; m2.hs = hs; m2.as = as2;
+    }
     save(); toast("Guardado"); return renderAdmin();
   }
   if (act === "delMatch") { if (!arm("dm" + id)) return; t.matches = t.matches.filter(function (x) { return x.id !== id; }); save(); return renderAdmin(); }
@@ -791,7 +904,7 @@ document.addEventListener("click", function (ev) {
   if (act === "saveKey") { try { localStorage.setItem("efil-admin-key", val("d-key").trim()); } catch (e) {} return toast("Clave guardada"); }
   if (act === "syncNow") { toast("Sincronizando..."); push().then(function (ok) { toast(ok ? "Sincronizado" : "No se pudo: revisá la clave y la conexión"); renderAdmin(); }); return; }
   if (act === "rename") {
-    var nn = val("d-name").trim(); if (nn) t.name = nn; t.cat = val("d-cat").trim();
+    var nn = val("d-name").trim(); if (nn) t.name = nn; t.cat = val("d-cat").trim(); t.color = val("d-color");
     t.qualify = Math.max(0, parseInt(val("d-q"), 10) || 0); t.best4 = val("d-b4") === "1" && t.qualify > 0;
     save(); toast("Guardado"); return renderAdmin();
   }
@@ -851,6 +964,25 @@ document.addEventListener("click", function (ev) {
   }
   if (act === "clear") { if (!arm("clear")) return; state.tournaments.forEach(function (x) { x.teams = []; x.matches = []; }); save(); toast("Torneos vacíos"); return renderAdmin(); }
   if (act === "demo") { if (!arm("demo")) return; state = seed(); save(); ui.tid = null; toast("Datos de ejemplo"); return renderAdmin(); }
+});
+document.addEventListener("change", function (ev) {
+  var f = ev.target;
+  if (!f || f.id !== "d-file" || !f.files || !f.files[0]) return;
+  var rd = new FileReader();
+  rd.onload = function () {
+    try {
+      var o = JSON.parse(rd.result); if (!o.tournaments || !o.tournaments.length) throw 0;
+      var added = 0, updated = 0;
+      o.tournaments.forEach(function (nt) {
+        var i = -1;
+        state.tournaments.forEach(function (x, k) { if (x.id === nt.id || x.name.trim().toLowerCase() === String(nt.name).trim().toLowerCase()) i = k; });
+        if (i >= 0) { nt.id = state.tournaments[i].id; if (!nt.color && state.tournaments[i].color) nt.color = state.tournaments[i].color; state.tournaments[i] = nt; updated++; }
+        else { state.tournaments.push(nt); added++; }
+      });
+      save(); ui.tid = null; toast("Listo: " + added + " torneo(s) agregado(s), " + updated + " actualizado(s)"); renderAdmin();
+    } catch (e) { toast("El archivo no es válido"); }
+  };
+  rd.readAsText(f.files[0]);
 });
 document.addEventListener("keydown", function (e) {
   if (!API || (location.hash || "") !== "#tv") return;
