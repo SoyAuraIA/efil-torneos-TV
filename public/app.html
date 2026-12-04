@@ -350,7 +350,9 @@ function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function
 function tById(id) { return state.tournaments.filter(function (t) { return t.id === id; })[0] || state.tournaments[0]; }
 var KO_ALIAS = { "octavos": "Octavos", "cuartos": "Cuartos", "semifinal": "Semifinal", "semi oro": "Semifinal Oro", "semifinal oro": "Semifinal Oro", "semi plata": "Semifinal Plata", "semifinal plata": "Semifinal Plata" };
 function zoneDone(t, g) {
-  var zm = t.matches.filter(function (m) { return m.phase === "Zona" && (m.group || "") === g; });
+  var ids = {}; t.teams.forEach(function (x) { if ((x.group || "") === g) ids[x.id] = 1; });
+  /* incluye interzonales: partidos de zona donde juega algún equipo de esta zona */
+  var zm = t.matches.filter(function (m) { return m.phase === "Zona" && ((m.group || "") === g || ids[m.home] || ids[m.away]); });
   return zm.length > 0 && zm.every(played);
 }
 /* Cruces automáticos: devuelve el id del equipo si el puesto o el ganador ya está definido, si no null */
@@ -406,10 +408,12 @@ function standings(t, group) {
     rows[x.id] = { id: x.id, name: x.name, pj: 0, pg: 0, pe: 0, pp: 0, gf: 0, gc: 0, pts: 0 };
   });
   t.matches.forEach(function (m) {
-    if (m.phase !== "Zona" || !played(m) || !rows[m.home] || !rows[m.away]) return;
-    var h = rows[m.home], a = rows[m.away], hg = +m.hg, ag = +m.ag;
-    h.pj++; a.pj++; h.gf += hg; h.gc += ag; a.gf += ag; a.gc += hg;
-    if (hg > ag) { h.pg++; a.pp++; h.pts += 3; } else if (hg < ag) { a.pg++; h.pp++; a.pts += 3; } else { h.pe++; a.pe++; h.pts++; a.pts++; }
+    var h = rows[m.home], a = rows[m.away];
+    if (m.phase !== "Zona" || !played(m) || (!h && !a)) return;
+    var hg = +m.hg, ag = +m.ag;
+    /* interzonal: el partido suma solo al equipo de esta zona */
+    if (h) { h.pj++; h.gf += hg; h.gc += ag; if (hg > ag) { h.pg++; h.pts += 3; } else if (hg < ag) h.pp++; else { h.pe++; h.pts++; } }
+    if (a) { a.pj++; a.gf += ag; a.gc += hg; if (ag > hg) { a.pg++; a.pts += 3; } else if (ag < hg) a.pp++; else { a.pe++; a.pts++; } }
   });
   function h2h(x, y) {
     var r = 0;
