@@ -97,7 +97,7 @@ textarea { width: 100%; min-height: 140px; background: var(--bg); color: var(--i
 .pub-top small { color: var(--muted); font-size: 13px; }
 .pub-top button { margin-left: auto; width: 46px; height: 46px; border-radius: 50%; border: 2px solid var(--line); background: var(--surface); font-size: 22px; line-height: 1; }
 .pub-notice { background: #fff3cd; color: #5c4400; border-left: 5px solid #f0b400; padding: 10px 12px; border-radius: 8px; margin-bottom: 8px; font-weight: 600; }
-.pub-seg { display: flex; gap: 8px; overflow-x: auto; padding: 2px 0 10px; }
+.pub-seg { display: flex; flex-wrap: wrap; gap: 8px; padding: 2px 0 10px; }
 .pub-seg button { flex: 0 0 auto; padding: 10px 14px; border-radius: 999px; border: 2px solid var(--line); background: var(--surface); font-weight: 600; min-height: 44px; text-align: left; line-height: 1.1; }
 .pub-seg button small { display: block; font-weight: 500; font-size: 12px; opacity: .8; }
 .pub-seg button { border-left: 8px solid var(--c, var(--line)); }
@@ -319,14 +319,18 @@ function pushEditor() {
     .catch(function () { sync.ok = false; return false; });
 }
 function isAdmin() { return (location.hash || "") === "#admin"; }
-function pull() {
+function pull(forPublic) {
   if (!API) return Promise.resolve(false);
-  return fetch(API, { cache: "no-store", signal: withTimeout(8000) })
+  /* vista pública en un equipo sin clave: siempre toma lo del servidor, aunque haya quedado un "pendiente" viejo */
+  var force = forPublic === true && !adminKey() && !editorKey();
+  /* el admin pide siempre lo último; el público y la tele aceptan una copia de hasta 1 minuto */
+  return fetch(API + (isAdmin() ? "?fresh=" + Date.now() : ""), { cache: "no-store", signal: withTimeout(8000) })
     .then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
     .then(function (remote) {
       if (!remote || !remote.tournaments) throw new Error("datos inválidos");
       sync.ok = true; sync.at = Date.now();
-      if (!getPending()) { state = remote; persist(); }
+      if (force) setPending(false);
+      if (force || !getPending()) { state = remote; persist(); }
       return true;
     })
     .catch(function () { sync.ok = false; return false; });
@@ -564,7 +568,7 @@ function renderPublic() {
 function startPublic() {
   pub.loaded = hasCache();
   renderPublic();
-  function sync() { pull().then(function (ok) { pub.loaded = ok ? true : (hasCache() ? true : "fail"); state = load(); if ((location.hash || "") === "#publico") renderPublic(); }); }
+  function sync() { pull(true).then(function (ok) { pub.loaded = ok ? true : (hasCache() ? true : "fail"); state = load(); if ((location.hash || "") === "#publico") renderPublic(); }); }
   sync();
   pub.timer = setInterval(sync, 120000);
 }
@@ -574,7 +578,7 @@ document.addEventListener("click", function (ev) {
   var k = b.getAttribute("data-pub");
   if (k === "t") { pub.tid = b.getAttribute("data-id"); pub.team = ""; pubSave(); renderPublic(); }
   else if (k === "tab") { pub.tab = b.getAttribute("data-id"); pubSave(); renderPublic(); }
-  else if (k === "refresh") { pub.loaded = hasCache() ? true : false; pull().then(function (ok) { pub.loaded = ok ? true : (hasCache() ? true : "fail"); state = load(); renderPublic(); }); }
+  else if (k === "refresh") { pub.loaded = hasCache() ? true : false; pull(true).then(function (ok) { pub.loaded = ok ? true : (hasCache() ? true : "fail"); state = load(); renderPublic(); }); }
 });
 document.addEventListener("change", function (ev) {
   if (ev.target && ev.target.getAttribute && ev.target.getAttribute("data-pubteam")) { pub.team = ev.target.value; renderPublic(); }
