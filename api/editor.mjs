@@ -16,14 +16,20 @@ function editors() {
     .filter((e) => e.key && e.tour);
 }
 
+// list() cuenta como operación avanzada (límite de 2.000/mes en el plan gratis).
+// El archivo se sobrescribe siempre en la misma ruta, así que alcanza con buscarlo una vez por instancia.
+let known = null; // { pathname, url }
 async function loadData() {
-  const { blobs } = await list();
-  const b = blobs.filter((x) => /\.json$/i.test(x.pathname))
-    .sort((a, c) => new Date(c.uploadedAt) - new Date(a.uploadedAt))[0];
-  if (!b) throw new Error("sin datos");
-  const r = await fetch(b.url + (b.url.includes("?") ? "&" : "?") + "t=" + Date.now(), { cache: "no-store" });
-  if (!r.ok) throw new Error("lectura");
-  return { pathname: b.pathname, data: await r.json() };
+  if (!known) {
+    const { blobs } = await list();
+    const b = blobs.filter((x) => /\.json$/i.test(x.pathname))
+      .sort((a, c) => new Date(c.uploadedAt) - new Date(a.uploadedAt))[0];
+    if (!b) throw new Error("sin datos");
+    known = { pathname: b.pathname, url: b.url };
+  }
+  const r = await fetch(known.url + (known.url.includes("?") ? "&" : "?") + "t=" + Date.now(), { cache: "no-store" });
+  if (!r.ok) { known = null; throw new Error("lectura"); }
+  return { pathname: known.pathname, data: await r.json() };
 }
 
 function findTournament(data, ref) {
