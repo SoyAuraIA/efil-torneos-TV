@@ -115,7 +115,8 @@ table.ppos th { color: var(--muted); font-weight: 500; font-size: 12px; text-ali
 table.ppos td { text-align: center; padding: 9px 3px; border-top: 1px solid var(--line); }
 table.ppos td.n { color: var(--muted); width: 1%; padding-left: 8px; padding-right: 6px; }
 table.ppos td.nm, table.ppos th.nm { text-align: left; font-weight: 600; line-height: 1.15; }
-table.ppos td.c, table.ppos th.c { width: 1%; white-space: nowrap; padding-left: 5px; padding-right: 5px; }
+table.ppos td.c, table.ppos th.c { width: 1%; white-space: nowrap; padding-left: 4px; padding-right: 4px; }
+@media (max-width: 400px) { table.ppos { font-size: 14px; } table.ppos td.c, table.ppos th.c { min-width: 22px; padding-left: 2px; padding-right: 2px; } table.ppos td.nm { font-size: 14px; } }
 table.ppos td.pts { font-family: var(--display); font-size: 20px; font-weight: 700; color: var(--accent); }
 table.ppos tr.q td:first-child { box-shadow: inset 4px 0 0 var(--accent); }
 table.ppos tr.q2 td:first-child { background: repeating-linear-gradient(to bottom, var(--accent) 0 5px, transparent 5px 9px) no-repeat left top / 4px 100%; }
@@ -375,6 +376,14 @@ function resolveRef(t, ref, d) {
     if (g === undefined || !zoneDone(t, g)) return null;
     r = standings(t, g)[+m[1] - 1]; return r ? r.id : null;
   }
+  if ((m = /^\d+\s*°\s*\(\s*(\d+)\s*(?:°|er|do|to|ro|mo|vo)?\s*mejor\s+\S+\s*\)$/i.exec(tx))) {
+    var gz = groupsOf(t);
+    if (!t.qualify || !gz.length || !gz.every(function (z) { return zoneDone(t, z); })) return null;
+    var bt = gz.map(function (z) { return standings(t, z)[t.qualify]; }).filter(Boolean).sort(function (x, y) {
+      return (y.pts - x.pts) || ((y.gf - y.gc) - (x.gf - x.gc)) || (y.gf - x.gf) || x.name.localeCompare(y.name);
+    });
+    return bt[+m[1] - 1] ? bt[+m[1] - 1].id : null;
+  }
   if ((m = /^(Ganador|Perdedor)\s+(.+?)\s+(\d+)$/i.exec(tx))) {
     var ph = KO_ALIAS[m[2].toLowerCase()];
     if (!ph) return null;
@@ -435,6 +444,23 @@ function standings(t, group) {
 function groupsOf(t) {
   var g = []; t.teams.forEach(function (x) { var k = x.group || ""; if (g.indexOf(k) < 0) g.push(k); });
   return g.sort();
+}
+
+/* Cuadro del club, cat. 2014: 6 zonas, 1° y 2° + 4 mejores terceros -> octavos, cuartos, Copa de Oro y Copa de Plata */
+function bracketNac14() {
+  var L = [], F = "Principal", W = "2026-12-09", J = "2026-12-10", V = "2026-12-11", S = "2026-12-12";
+  function K(ph, a, b, d, tm) { L.push([ph, a, b, d || "", tm || "", F]); }
+  var oc = [["1° Zona A", "3° (4to mejor tercero)"], ["2° Zona C", "2° Zona D"], ["2° Zona F", "1° Zona E"], ["1° Zona B", "3° (2do mejor tercero)"],
+    ["1° Zona D", "3° (3er mejor tercero)"], ["2° Zona A", "2° Zona E"], ["1° Zona F", "2° Zona B"], ["3° (1er mejor tercero)", "1° Zona C"]];
+  var oh = ["14:00", "15:10", "16:20", "17:30", "18:40", "19:50", "21:00", "22:10"];
+  oc.forEach(function (x, i) { K("Octavos", x[0], x[1], W, oh[i]); });
+  var ch = ["20:00", "21:10", "22:20", "23:30"];
+  for (var c = 1; c <= 4; c++) K("Cuartos", "Ganador Octavos " + (2 * c - 1), "Ganador Octavos " + (2 * c), J, ch[c - 1]);
+  K("Semifinal Oro", "Ganador Cuartos 1", "Ganador Cuartos 2", V, "21:15"); K("Semifinal Oro", "Ganador Cuartos 3", "Ganador Cuartos 4", V, "22:15");
+  K("Final Oro", "Ganador Semi Oro 1", "Ganador Semi Oro 2", S, "21:00");
+  K("Semifinal Plata", "Perdedor Cuartos 1", "Perdedor Cuartos 2", V, "19:15"); K("Semifinal Plata", "Perdedor Cuartos 3", "Perdedor Cuartos 4", V, "20:15");
+  K("Final Plata", "Ganador Semi Plata 1", "Ganador Semi Plata 2", S, "20:00");
+  return L;
 }
 
 function parseShirts(str) {
@@ -518,9 +544,9 @@ function pubBody(t) {
       var rows = standings(t, g).map(function (r, i) {
         var rc = (t.qualify ? (i < t.qualify ? "q" : (t.best4 && i === t.qualify ? "q2" : "")) : "") + (pub.team && r.id === pub.team ? " me" : "");
         var dg = r.gf - r.gc;
-        return '<tr class="' + rc + '"><td class="n">' + (i + 1) + '</td><td class="nm">' + esc(r.name) + '</td><td class="c">' + r.pj + '</td><td class="c">' + r.pg + '</td><td class="c">' + r.pe + '</td><td class="c">' + r.pp + '</td><td class="c">' + (dg > 0 ? "+" : "") + dg + '</td><td class="c pts">' + r.pts + '</td></tr>';
+        return '<tr class="' + rc + '"><td class="n">' + (i + 1) + '</td><td class="nm">' + esc(r.name) + '</td><td class="c">' + r.pj + '</td><td class="c">' + r.pg + '</td><td class="c">' + r.pe + '</td><td class="c">' + r.pp + '</td><td class="c">' + r.gf + '</td><td class="c">' + r.gc + '</td><td class="c">' + (dg > 0 ? "+" : "") + dg + '</td><td class="c pts">' + r.pts + '</td></tr>';
       }).join("");
-      return '<div class="pcard">' + (g ? '<h2>Zona ' + esc(g) + '</h2>' : '') + '<table class="ppos"><thead><tr><th></th><th class="nm"></th><th class="c">PJ</th><th class="c">G</th><th class="c">E</th><th class="c">P</th><th class="c">DG</th><th class="c">Pts</th></tr></thead><tbody>' + rows + '</tbody></table></div>';
+      return '<div class="pcard">' + (g ? '<h2>Zona ' + esc(g) + '</h2>' : '') + '<table class="ppos"><thead><tr><th></th><th class="nm"></th><th class="c">PJ</th><th class="c">G</th><th class="c">E</th><th class="c">P</th><th class="c">GF</th><th class="c">GC</th><th class="c">DG</th><th class="c">Pts</th></tr></thead><tbody>' + rows + '</tbody></table></div>';
     }).join("");
     if (t.qualify) h += '<p class="pub-foot">' + esc(qualText(t)) + '.</p>';
     return h;
@@ -717,17 +743,17 @@ function drawTV(screens, idx, fixed) {
     body = gs.map(function (g) {
       var rows = standings(t, g).map(function (r, i) {
         var rc = (t.qualify ? (i < t.qualify ? "q" : (t.best4 && i === t.qualify ? "q2" : "")) : (i === 0 && r.pj ? "lead" : ""));
-        return '<tr class="' + rc + '"><td class="n">' + (i + 1) + '</td><td class="name">' + esc(r.name) + '</td><td>' + r.pj + '</td><td>' + r.pg + '</td><td>' + r.pe + '</td><td>' + r.pp + '</td><td>' + (r.gf - r.gc > 0 ? "+" : "") + (r.gf - r.gc) + '</td><td class="pts">' + r.pts + '</td></tr>';
+        return '<tr class="' + rc + '"><td class="n">' + (i + 1) + '</td><td class="name">' + esc(r.name) + '</td><td>' + r.pj + '</td><td>' + r.pg + '</td><td>' + r.pe + '</td><td>' + r.pp + '</td><td>' + r.gf + '</td><td>' + r.gc + '</td><td>' + (r.gf - r.gc > 0 ? "+" : "") + (r.gf - r.gc) + '</td><td class="pts">' + r.pts + '</td></tr>';
       }).join("");
-      return '<div class="grp">' + (g ? '<h3>Zona ' + esc(g) + '</h3>' : '') + '<table class="pos"><thead><tr><th></th><th></th><th>PJ</th><th>G</th><th>E</th><th>P</th><th>DG</th><th>Pts</th></tr></thead><tbody>' + rows + '</tbody></table></div>';
+      return '<div class="grp">' + (g ? '<h3>Zona ' + esc(g) + '</h3>' : '') + '<table class="pos"><thead><tr><th></th><th></th><th>PJ</th><th>G</th><th>E</th><th>P</th><th>GF</th><th>GC</th><th>DG</th><th>Pts</th></tr></thead><tbody>' + rows + '</tbody></table></div>';
     }).join("");
     if (t.qualify) body += '<div class="sub">' + esc(qualText(t)) + '</div>';
   } else if (sc.kind === "b4") {
     var br = groupsOf(t).map(function (g) { var r = standings(t, g)[t.qualify]; if (r) r.zone = g; return r; }).filter(Boolean).sort(function (a, b) {
       return (b.pts - a.pts) || ((b.gf - b.gc) - (a.gf - a.gc)) || (b.gf - a.gf) || a.name.localeCompare(b.name);
     });
-    body = '<div class="grp"><table class="pos"><thead><tr><th></th><th></th><th>PJ</th><th>DG</th><th>GF</th><th>Pts</th></tr></thead><tbody>' + br.map(function (r, i) {
-      return '<tr class="' + (i < bestN(t) ? "q" : "") + '"><td class="n">' + (i + 1) + '</td><td class="name">' + esc(r.name) + '<span class="zn">Zona ' + esc(r.zone) + '</span></td><td>' + r.pj + '</td><td>' + (r.gf - r.gc > 0 ? "+" : "") + (r.gf - r.gc) + '</td><td>' + r.gf + '</td><td class="pts">' + r.pts + '</td></tr>';
+    body = '<div class="grp"><table class="pos"><thead><tr><th></th><th></th><th>PJ</th><th>GF</th><th>GC</th><th>DG</th><th>Pts</th></tr></thead><tbody>' + br.map(function (r, i) {
+      return '<tr class="' + (i < bestN(t) ? "q" : "") + '"><td class="n">' + (i + 1) + '</td><td class="name">' + esc(r.name) + '<span class="zn">Zona ' + esc(r.zone) + '</span></td><td>' + r.pj + '</td><td>' + r.gf + '</td><td>' + r.gc + '</td><td>' + (r.gf - r.gc > 0 ? "+" : "") + (r.gf - r.gc) + '</td><td class="pts">' + r.pts + '</td></tr>';
     }).join("") + '</tbody></table></div><div class="sub">Clasifican ' + (bestN(t) === 1 ? 'el mejor ' + ordWord(t) : 'los ' + bestN(t) + ' mejores ' + ordWord(t) + 's') + ' de todas las zonas. Desempate: puntos, diferencia de gol y goles a favor.</div>';
   } else if (sc.kind === "gol") {
     var gl = scorersOf(t).slice(0, 10);
@@ -829,7 +855,7 @@ function adminMatches(t) {
     '<div class="actions"><button class="btn go" data-act="saveMatch">' + (e ? "Guardar cambios" : "Agregar partido") + '</button>' +
     (e ? '<button class="btn sec" data-act="cancelEdit">Cancelar</button>' : "") + '</div></div>';
   if (!ed) h += '<div class="card"><h2>Armar llaves</h2><p class="note">Crea los cruces vacíos para ir completándolos. Los nombres como “Ganador Cuartos 1” se reemplazan por el equipo real con Editar.</p>' +
-    '<div class="row"><label class="f">Formato<select id="k-fmt"><option value="fem">2 zonas: semifinales cruzadas y final</option><option value="copas">16 equipos: octavos, cuartos, Copa de Oro y Copa de Plata</option><option value="liga6">6 equipos en una tabla: cuartos (3°-6° y 4°-5°), semifinales, 3er puesto y final</option></select></label></div>' +
+    '<div class="row"><label class="f">Formato<select id="k-fmt"><option value="fem">2 zonas: semifinales cruzadas y final</option><option value="copas">16 equipos: octavos, cuartos, Copa de Oro y Copa de Plata</option><option value="nac14">Cat. 2014 del club: 6 zonas + 4 mejores terceros, octavos, cuartos, Copa de Oro y Copa de Plata (con días y horarios)</option><option value="liga6">6 equipos en una tabla: cuartos (3°-6° y 4°-5°), semifinales, 3er puesto y final</option></select></label></div>' +
     '<button class="btn go" data-act="mkBracket">Crear cruces</button></div>';
   var ms = t.matches.slice().sort(cmpWhen);
   if (!ms.length) return h + '<div class="empty">Todavía no hay partidos' + (ed ? "." : ". Agregá el primero arriba.") + '</div>';
@@ -1019,6 +1045,8 @@ document.addEventListener("click", function (ev) {
     function K(ph, a, b) { L.push([ph, a, b]); }
     if (fmt === "fem") {
       K("Semifinal", "1° Zona A", "2° Zona B"); K("Semifinal", "1° Zona B", "2° Zona A"); K("Final", "Ganador Semifinal 1", "Ganador Semifinal 2");
+    } else if (fmt === "nac14") {
+      L = bracketNac14();
     } else if (fmt === "liga6") {
       K("Cuartos", "3° de la tabla", "6° de la tabla"); K("Cuartos", "4° de la tabla", "5° de la tabla");
       K("Semifinal", "1° de la tabla", "Ganador Cuartos 2"); K("Semifinal", "2° de la tabla", "Ganador Cuartos 1");
@@ -1033,7 +1061,7 @@ document.addEventListener("click", function (ev) {
     }
     var used = {}; L.forEach(function (r) { used[r[0]] = 1; });
     if (t.matches.some(function (m) { return used[m.phase]; })) return toast("Ya hay cruces de esas fases");
-    L.forEach(function (r) { t.matches.push({ id: uid(), phase: r[0], group: "", home: "~" + r[1], away: "~" + r[2], hg: null, ag: null, date: "", time: "", field: "" }); });
+    L.forEach(function (r) { t.matches.push({ id: uid(), phase: r[0], group: "", home: "~" + r[1], away: "~" + r[2], hg: null, ag: null, date: r[3] || "", time: r[4] || "", field: r[5] || "" }); });
     save(); toast(L.length + " cruces creados"); return renderAdmin();
   }
   if (act === "rot") { state.rotation = Math.max(5, parseInt(val("d-rot"), 10) || 12); save(); return toast("Guardado"); }
