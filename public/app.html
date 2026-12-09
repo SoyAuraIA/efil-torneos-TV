@@ -173,6 +173,7 @@ table.pos tr.lead td.name { color: var(--accent); }
 .mrow .tm.r { text-align: right; }
 .board { display: inline-flex; gap: .25em; align-items: center; font-family: var(--display); font-weight: 700; font-size: 1.7em; }
 .board span { background: var(--ink); color: #fff; min-width: 1.5em; text-align: center; padding: 0 .25em; border-radius: .2em; }
+.pp { font-size: .55em; font-weight: 600; opacity: .85; margin: 0 .12em; }
 .board i { color: var(--muted); font-style: normal; font-size: .7em; }
 .when { text-align: center; line-height: 1.1; }
 .when b { font-family: var(--display); font-size: 1.6em; color: var(--accent); display: block; }
@@ -314,7 +315,7 @@ function pushEditor() {
   var info = editorInfo();
   if (!info) return fetchMe().then(pushEditor).catch(function () { sync.ok = false; return false; });
   var t = tById(info.all ? ui.tid : info.tid);
-  var body = { tid: t.id, matches: t.matches.map(function (m) { return { id: m.id, hg: m.hg, ag: m.ag, date: m.date, time: m.time, field: m.field, hs: m.hs || [], as: m.as || [] }; }) };
+  var body = { tid: t.id, matches: t.matches.map(function (m) { return { id: m.id, hg: m.hg, ag: m.ag, ph: hasPen(m) ? +m.ph : null, pa: hasPen(m) ? +m.pa : null, date: m.date, time: m.time, field: m.field, hs: m.hs || [], as: m.as || [] }; }) };
   return fetch(editorApi(), { method: "PUT", headers: { "Content-Type": "application/json", "x-editor-key": editorKey() }, body: JSON.stringify(body), signal: withTimeout(10000) })
     .then(function (r) { if (!r.ok) throw new Error(r.status); setPending(false); sync.ok = true; return true; })
     .catch(function () { sync.ok = false; return false; });
@@ -388,10 +389,10 @@ function resolveRef(t, ref, d) {
     var ph = KO_ALIAS[m[2].toLowerCase()];
     if (!ph) return null;
     var mm = t.matches.filter(function (x) { return x.phase === ph; })[+m[3] - 1];
-    if (!mm || !played(mm) || +mm.hg === +mm.ag) return null;
+    if (!mm || !played(mm) || !koSide(mm)) return null;
     var h = resolveRef(t, mm.home, (d || 0) + 1), a = resolveRef(t, mm.away, (d || 0) + 1);
     if (!h || !a) return null;
-    return (m[1].toLowerCase() === "ganador") === (+mm.hg > +mm.ag) ? h : a;
+    return (m[1].toLowerCase() === "ganador") === (koSide(mm) > 0) ? h : a;
   }
   return null;
 }
@@ -408,6 +409,9 @@ function refFromText(t, txt) {
   var o = t.teams.filter(function (x) { return x.name.toLowerCase() === low; })[0];
   return o ? o.id : "~" + txt;
 }
+function hasPen(m) { return m.phase !== "Zona" && m.ph !== null && m.ph !== undefined && m.ph !== "" && m.pa !== null && m.pa !== undefined && m.pa !== "" && played(m) && +m.hg === +m.ag && +m.ph !== +m.pa; }
+/* quién ganó un cruce: 1 local, -1 visitante, 0 sin definir (empate sin penales cargados) */
+function koSide(m) { if (!played(m)) return 0; if (+m.hg !== +m.ag) return +m.hg > +m.ag ? 1 : -1; return hasPen(m) ? (+m.ph > +m.pa ? 1 : -1) : 0; }
 function played(m) { return m.hg !== null && m.hg !== "" && m.ag !== null && m.ag !== "" && m.hg !== undefined; }
 function cmpWhen(a, b) { return (a.date + " " + a.time).localeCompare(b.date + " " + b.time); }
 function fmtDate(d) {
@@ -523,8 +527,8 @@ function pubMatch(t, m) {
   if (m.date) meta.push(fmtDate(m.date));
   if (!done && m.time) meta.push(m.time + " hs");
   if (m.field) meta.push(m.field);
-  var mid = done ? '<span class="pm-s">' + esc(m.hg) + ' - ' + esc(m.ag) + '</span>' : (m.time ? '<span class="pm-s time">' + esc(m.time) + '</span>' : '<span class="pm-s vs">vs</span>');
-  return '<div class="pm"><div class="pm-meta">' + esc(meta.join(" · ")) + '</div><div class="pm-row"><span class="pm-t r' + (pub.team && m.home === pub.team ? " me" : "") + '">' + esc(nameOf(t, m.home)) + '</span>' + mid + '<span class="pm-t' + (pub.team && m.away === pub.team ? " me" : "") + '">' + esc(nameOf(t, m.away)) + '</span></div>' + (done && scorerLine(t, m) ? '<div class="pm-sc">⚽ ' + scorerLine(t, m) + '</div>' : "") + '</div>';
+  var mid = done ? '<span class="pm-s">' + (hasPen(m) ? esc(m.hg) + ' <small class="pp">(' + esc(m.ph) + ')</small> - <small class="pp">(' + esc(m.pa) + ')</small> ' + esc(m.ag) : esc(m.hg) + ' - ' + esc(m.ag)) + '</span>' : (m.time ? '<span class="pm-s time">' + esc(m.time) + '</span>' : '<span class="pm-s vs">vs</span>');
+  return '<div class="pm"><div class="pm-meta">' + esc(meta.join(" · ")) + '</div><div class="pm-row"><span class="pm-t r' + (pub.team && m.home === pub.team ? " me" : "") + '">' + esc(nameOf(t, m.home)) + '</span>' + mid + '<span class="pm-t' + (pub.team && m.away === pub.team ? " me" : "") + '">' + esc(nameOf(t, m.away)) + '</span></div>' + (done && hasPen(m) ? '<div class="pm-sc pm-pen">Definido por penales: ' + esc(nameOf(t, koSide(m) > 0 ? m.home : m.away)) + ' ' + esc(koSide(m) > 0 ? m.ph + '-' + m.pa : m.pa + '-' + m.ph) + '</div>' : "") + (done && scorerLine(t, m) ? '<div class="pm-sc">⚽ ' + scorerLine(t, m) + '</div>' : "") + '</div>';
 }
 function pubList(t, list, empty, byDate) {
   if (pub.team) list = list.filter(function (m) { return m.home === pub.team || m.away === pub.team; });
@@ -715,7 +719,7 @@ function buildScreens() {
 }
 function mrow(t, m, mode, dense) {
   var mid = mode === "res"
-    ? '<div class="board"><span>' + esc(m.hg) + '</span><i>-</i><span>' + esc(m.ag) + '</span></div>'
+    ? '<div class="board"><span>' + esc(m.hg) + (hasPen(m) ? '<small class="pp">(' + esc(m.ph) + ')</small>' : '') + '</span><i>-</i><span>' + (hasPen(m) ? '<small class="pp">(' + esc(m.pa) + ')</small>' : '') + esc(m.ag) + '</span></div>'
     : '<div class="when"><b>' + esc(m.time || "--:--") + '</b><small>' + esc(fmtDate(m.date)) + (!dense && m.field ? ", " + esc(m.field) : "") + '</small></div>';
   return '<div class="mrow"><div class="tm r">' + esc(nameOf(t, m.home)) + '</div>' + mid + '<div class="tm">' + esc(nameOf(t, m.away)) + '</div></div>';
 }
@@ -869,6 +873,7 @@ function adminMatches(t) {
       '<input inputmode="numeric" type="number" min="0" id="ag-' + m.id + '" value="' + (done ? esc(m.ag) : "") + '" aria-label="Goles visitante">' +
       '<div class="t">' + esc(nameOf(t, m.away)) + '</div></div>' +
       '<div class="row two"><label class="f">Camisetas que hicieron los goles (local)<input id="hs-' + m.id + '" inputmode="numeric" placeholder="9, 9, 7" value="' + esc((m.hs || []).join(", ")) + '"></label><label class="f">Camisetas que hicieron los goles (visitante)<input id="as-' + m.id + '" inputmode="numeric" placeholder="10, 4" value="' + esc((m.as || []).join(", ")) + '"></label></div>' +
+      (m.phase !== "Zona" ? '<div class="row two"><label class="f">Penales local (solo si empataron)<input id="ph-' + m.id + '" type="number" min="0" inputmode="numeric" placeholder="4" value="' + (m.ph === null || m.ph === undefined ? "" : esc(m.ph)) + '"></label><label class="f">Penales visitante<input id="pa-' + m.id + '" type="number" min="0" inputmode="numeric" placeholder="3" value="' + (m.pa === null || m.pa === undefined ? "" : esc(m.pa)) + '"></label></div>' : "") +
       '<div class="row three"><label class="f">Día<input type="date" id="dt-' + m.id + '" value="' + esc(m.date) + '"></label><label class="f">Hora<input class="t24" type="text" inputmode="numeric" maxlength="5" placeholder="HH:MM" id="tm-' + m.id + '" value="' + esc(m.time) + '"></label><label class="f">Cancha<input id="fd-' + m.id + '" value="' + esc(m.field) + '"></label></div>' +
       '<div class="actions"><button class="btn small go" data-act="score" data-id="' + m.id + '">Guardar</button>' +
       (ed ? "" : '<button class="btn small sec" data-act="edit" data-id="' + m.id + '">Editar</button>' +
@@ -963,11 +968,16 @@ document.addEventListener("click", function (ev) {
     if ((hg === "") !== (ag === "")) return toast("Completá los dos goles");
     m2.date = val("dt-" + id); m2.time = val("tm-" + id); m2.field = val("fd-" + id).trim();
     var hs = parseShirts(val("hs-" + id)), as2 = parseShirts(val("as-" + id));
-    if (hg === "") { m2.hg = null; m2.ag = null; m2.hs = []; m2.as = []; }
+    var pH = val("ph-" + id), pA = val("pa-" + id);
+    if ((pH === "") !== (pA === "")) return toast("Completá los penales de los dos equipos");
+    if (hg === "") { m2.hg = null; m2.ag = null; m2.hs = []; m2.as = []; m2.ph = null; m2.pa = null; }
     else {
       var gH = Math.max(0, parseInt(hg, 10)), gA = Math.max(0, parseInt(ag, 10));
       if (hs.length > gH || as2.length > gA) return toast("Hay más camisetas que goles");
+      var penOk = m2.phase !== "Zona" && gH === gA && pH !== "";
+      if (penOk && parseInt(pH, 10) === parseInt(pA, 10)) return toast("Los penales no pueden terminar empatados");
       m2.hg = gH; m2.ag = gA; m2.hs = hs; m2.as = as2;
+      m2.ph = penOk ? Math.max(0, parseInt(pH, 10)) : null; m2.pa = penOk ? Math.max(0, parseInt(pA, 10)) : null;
     }
     save(); toast("Guardado"); return renderAdmin();
   }
