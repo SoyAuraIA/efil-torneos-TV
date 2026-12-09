@@ -72,6 +72,9 @@ export default async function handler(req, res) {
       if (!m) continue; // solo partidos que ya existen en su torneo
       const hg = goal(inc.hg), ag = goal(inc.ag);
       if (hg === undefined || ag === undefined || (hg === null) !== (ag === null)) continue;
+      let ph = goal(inc.ph), pa = goal(inc.pa);
+      if (ph === undefined || pa === undefined || (ph === null) !== (pa === null)) continue;
+      if (hg === null || hg !== ag || ph === pa) { ph = null; pa = null; } // penales solo si hubo empate y hay ganador
       const date = inc.date || "", time = inc.time || "", field = String(inc.field || "").slice(0, 30);
       const shirts = (arr, max) => {
         if (arr === undefined) return undefined;
@@ -88,8 +91,8 @@ export default async function handler(req, res) {
       if (hs === null || as === null) continue;
       if ((date && !DATE_RE.test(date)) || (time && !TIME_RE.test(time))) continue;
       const nhs = hs === undefined ? (m.hs || []) : hs, nas = as === undefined ? (m.as || []) : as;
-      if (m.hg !== hg || m.ag !== ag || m.date !== date || m.time !== time || m.field !== field || JSON.stringify(m.hs || []) !== JSON.stringify(nhs) || JSON.stringify(m.as || []) !== JSON.stringify(nas)) {
-        m.hg = hg; m.ag = ag; m.date = date; m.time = time; m.field = field; m.hs = nhs; m.as = nas; m.by = ed.name; applied++;
+      if (m.hg !== hg || m.ag !== ag || (m.ph ?? null) !== ph || (m.pa ?? null) !== pa || m.date !== date || m.time !== time || m.field !== field || JSON.stringify(m.hs || []) !== JSON.stringify(nhs) || JSON.stringify(m.as || []) !== JSON.stringify(nas)) {
+        m.hg = hg; m.ag = ag; m.ph = ph; m.pa = pa; m.date = date; m.time = time; m.field = field; m.hs = nhs; m.as = nas; m.by = ed.name; applied++;
       }
     }
     if (applied) {
