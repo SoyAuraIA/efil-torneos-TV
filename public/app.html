@@ -885,7 +885,7 @@ function adminMatches(t) {
   h += ms.map(function (m) {
     var done = played(m);
     return '<div class="card match"><div class="meta"><span class="badge ' + (done ? "done" : "") + '">' + (done ? "Jugado" : "Pendiente") + '</span>' +
-      esc(m.phase) + (m.group ? ", Zona " + esc(m.group) : "") + '</div>' +
+      '<b>' + esc(m.phase) + (m.phase !== "Zona" && t.matches.filter(function (x) { return x.phase === m.phase; }).length > 1 ? " N° " + (t.matches.filter(function (x) { return x.phase === m.phase; }).indexOf(m) + 1) : "") + '</b>' + (m.group ? ", Zona " + esc(m.group) : "") + '</div>' +
       '<div class="who"><div class="t r">' + esc(nameOf(t, m.home)) + '</div>' +
       '<input inputmode="numeric" type="number" min="0" id="hg-' + m.id + '" value="' + (done ? esc(m.hg) : "") + '" aria-label="Goles local">' +
       '<div style="text-align:center">-</div>' +
