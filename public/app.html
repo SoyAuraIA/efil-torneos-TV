@@ -977,7 +977,9 @@ document.addEventListener("click", function (ev) {
     var data = { phase: val("f-phase"), group: val("f-group").trim(), home: home, away: away, date: val("f-date"), time: val("f-time"), field: val("f-field").trim() };
     if (ui.editing) { var m = t.matches.filter(function (x) { return x.id === ui.editing; })[0]; Object.keys(data).forEach(function (k) { m[k] = data[k]; }); ui.editing = null; }
     else { data.id = uid(); data.hg = null; data.ag = null; t.matches.push(data); }
-    save(); toast("Partido guardado"); return renderAdmin();
+    save();
+    var odd = [home, away].filter(function (r) { return r.charAt(0) === "~" && !/^~\s*(Ganador|Perdedor|\d+\s*°)/i.test(r); });
+    toast(odd.length ? "Guardado, pero “" + odd[0].slice(1) + "” no coincide con ningún equipo: elegilo de la lista" : "Partido guardado"); return renderAdmin();
   }
   if (act === "edit") { ui.editing = id; renderAdmin(); window.scrollTo(0, 0); return; }
   if (act === "cancelEdit") { ui.editing = null; return renderAdmin(); }
