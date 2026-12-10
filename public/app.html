@@ -837,6 +837,7 @@ function teamPick(id, t, cur) {
   return '<select data-pick="' + id + '">' + o + '</select><input id="' + id + '" value="' + esc(cur) + '" placeholder="1° Zona A, Ganador 1..."' + (other ? "" : ' style="display:none"') + '>';
 }
 document.addEventListener("change", function (ev) {
+  if (ev.target && ev.target.hasAttribute && ev.target.hasAttribute("data-mfilter")) { ui.mf = ev.target.value; ui.armed = null; return renderAdmin(); }
   var sel = ev.target && ev.target.getAttribute && ev.target.getAttribute("data-pick");
   if (!sel) return;
   var inp = document.getElementById(sel);
@@ -863,6 +864,24 @@ function adminMatches(t) {
     '<button class="btn go" data-act="mkBracket">Crear cruces</button></div>';
   var ms = t.matches.slice().sort(cmpWhen);
   if (!ms.length) return h + '<div class="empty">Todavía no hay partidos' + (ed ? "." : ". Agregá el primero arriba.") + '</div>';
+  /* filtro por día: por defecto el día de hoy (si hay partidos), si no los pendientes */
+  var nowD = new Date(), todayS = nowD.getFullYear() + "-" + pad(nowD.getMonth() + 1) + "-" + pad(nowD.getDate());
+  var dates = [], seen = {};
+  ms.forEach(function (m) { var d = m.date || ""; if (d && !seen[d]) { seen[d] = 1; dates.push(d); } });
+  var f = ui.mf || (seen[todayS] ? "d:" + todayS : "pend");
+  if (f.indexOf("d:") === 0 && !seen[f.slice(2)]) f = "pend";
+  var shown = ms.filter(function (m) {
+    if (f === "all") return true;
+    if (f === "pend") return !played(m);
+    if (f === "nodate") return !m.date;
+    return m.date === f.slice(2);
+  });
+  var fo = '<option value="pend"' + (f === "pend" ? " selected" : "") + '>Pendientes (sin resultado)</option><option value="all"' + (f === "all" ? " selected" : "") + '>Todos los partidos</option>' +
+    dates.map(function (d) { var n = ms.filter(function (m) { return m.date === d; }).length; return '<option value="d:' + d + '"' + (f === "d:" + d ? " selected" : "") + '>' + esc(fmtDate(d)) + (d === todayS ? " (hoy)" : "") + ' · ' + n + '</option>'; }).join("") +
+    (ms.some(function (m) { return !m.date; }) ? '<option value="nodate"' + (f === "nodate" ? " selected" : "") + '>Sin fecha</option>' : "");
+  h += '<div class="card"><label class="f">Mostrar partidos de<select data-mfilter="1">' + fo + '</select></label><p class="note" style="margin:6px 0 0">Mostrando ' + shown.length + ' de ' + ms.length + '</p></div>';
+  ms = shown;
+  if (!ms.length) return h + '<div class="empty">No hay partidos para este filtro.</div>';
   h += ms.map(function (m) {
     var done = played(m);
     return '<div class="card match"><div class="meta"><span class="badge ' + (done ? "done" : "") + '">' + (done ? "Jugado" : "Pendiente") + '</span>' +
