@@ -911,8 +911,10 @@ function adminTeams(t) {
     '<button class="btn go" data-act="genFix">Generar partidos de zona</button></div>';
   if (!t.teams.length) return h + '<div class="empty">Todavía no hay equipos.</div>';
   h += '<div class="card"><h2>Equipos (' + t.teams.length + ')</h2>' + t.teams.map(function (x) {
-    return '<div class="actions" style="justify-content:space-between;align-items:center;margin-bottom:8px"><span><b>' + esc(x.name) + '</b>' + (x.group ? ' <span class="badge">Zona ' + esc(x.group) + '</span>' : "") + '</span>' +
-      '<button class="btn small ' + (ui.armed === "dt" + x.id ? "warn" : "sec") + '" data-act="delTeam" data-id="' + x.id + '">' + (ui.armed === "dt" + x.id ? "Tocá de nuevo para borrar" : "Borrar") + '</button></div>';
+    return '<div class="card" style="margin:0 0 10px;padding:10px"><div style="margin-bottom:6px">' + (x.group ? '<span class="badge">Zona ' + esc(x.group) + '</span>' : "") + '</div>' +
+      '<label class="f">Nombre<input id="tn-' + x.id + '" value="' + esc(x.name) + '" maxlength="60"></label>' +
+      '<div class="actions" style="margin-top:8px"><button class="btn small go" data-act="renameTeam" data-id="' + x.id + '">Guardar nombre</button>' +
+      '<button class="btn small ' + (ui.armed === "dt" + x.id ? "warn" : "sec") + '" data-act="delTeam" data-id="' + x.id + '">' + (ui.armed === "dt" + x.id ? "Tocá de nuevo para borrar" : "Borrar") + '</button></div></div>';
   }).join("") + '</div>';
   return h;
 }
@@ -1006,6 +1008,13 @@ document.addEventListener("click", function (ev) {
   if (act === "addTeam") {
     var n = val("n-name").trim(); if (!n) return toast("Escribí el nombre del equipo");
     t.teams.push({ id: uid(), name: n, group: val("n-group").trim() }); save(); toast("Equipo agregado"); return renderAdmin();
+  }
+  if (act === "renameTeam") {
+    var rt = t.teams.filter(function (x) { return x.id === id; })[0], rn = val("tn-" + id).trim();
+    if (!rt) return;
+    if (!rn) return toast("Escribí el nombre del equipo");
+    if (t.teams.some(function (x) { return x.id !== id && x.name.toLowerCase() === rn.toLowerCase(); })) return toast("Ya hay otro equipo con ese nombre");
+    rt.name = rn; save(); toast("Nombre guardado"); return renderAdmin();
   }
   if (act === "delTeam") {
     if (!arm("dt" + id)) return;
